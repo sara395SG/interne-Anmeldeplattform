@@ -1,3 +1,38 @@
+<?php
+
+require_once "backend/auth.php";
+
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $email = $_POST["email"];
+    $password = $_POST["password"];
+    $result = loginUser($email, $password);
+
+    if ($result === true) {
+    
+        if ($_SESSION["role"] === "AGL") {
+            header("Location: agl.php");
+            exit;
+        }
+    
+        if ($_SESSION["role"] === "Koordinator") {
+            header("Location: koordinator.php");
+            exit;
+        }
+    
+    } elseif ($result === "email") {
+        $error = "E-Mail-Adresse ist falsch.";
+    
+    } elseif ($result === "password") {
+        $error = "Passwort ist falsch.";
+    }
+}
+
+?>
+
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -17,16 +52,26 @@
     </header>
 
     <main>
-        <h2>Hello World!!</h2>
+        
+    <h2>Anmelden</h2>
 
-        <p>Willkommen in unserer Webanwendung.</p>
+<p>Bitte melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an.</p>
 
-        <button onclick="showMessage()">
-            Test starten
-        </button>
+<form method="POST" action="">
 
-        <p id="message"></p>
-        <p><?php echo "PHP funktioniert! Version: " . phpversion(); ?></p>
+    <label for="email">E-Mail-Adresse:</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="password">Passwort:</label>
+    <input type="password" id="password" name="password" required>
+
+    <button type="submit">Anmelden</button>
+
+</form>
+
+<?php if ($error): ?>
+    <p class="error"><?php echo htmlspecialchars($error); ?></p>
+<?php endif; ?>
 
     </main>
 
