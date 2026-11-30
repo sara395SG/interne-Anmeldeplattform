@@ -150,3 +150,7 @@ Nicht nötig, weil die Tests ohnehin bei jedem Push laufen. Lokal sieht man das 
 ### Workflow-Datei
 
 Die Datei `.github/workflows/automatisierte-tests.yml` legt fest, was GitHub bei jedem Push und Pull Request ausführt. Sie betrifft die Tests aller Teammitglieder, deshalb nur nach Absprache ändern.
+
+## 6. Tägliche Ausführung auf dem Server
+
+Auf dem Server startet cron die Datei `backend/cron/taeglich.php` einmal täglich automatisch. Wie man das einrichtet und prüft, steht in [docs/deployment.md](docs/deployment.md) im Abschnitt „Tägliche Ausführung (Cron-Job)“. Lokal (XAMPP) ist dafür nichts einzurichten.
