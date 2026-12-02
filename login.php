@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Benutzer anhand der E-Mail-Adresse suchen
         $stmt = $pdo->prepare(
-            "SELECT id, email, passwort FROM benutzer WHERE email = :email"
+            "SELECT id, email, passwort_hash FROM benutzer WHERE email = :email"
         );
 
         $stmt->execute([
@@ -32,8 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $benutzer = $stmt->fetch(PDO::FETCH_ASSOC);
 
         // Passwort überprüfen
-        if ($benutzer && password_verify($passwort, $benutzer['passwort'])) {
-
+        if ($benutzer && password_verify($passwort, $benutzer['passwort_hash'])) {
             // Benutzer in der Session speichern
             session_regenerate_id(true);
             $_SESSION['benutzer_id'] = $benutzer['id'];
