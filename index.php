@@ -29,8 +29,9 @@
         <p><?php echo "PHP funktioniert! Version: " . phpversion(); ?></p>
 
         <a href="datenbanktest.php">
-            <button type="button">Betreuer anmelden</button>
+            <button type="button">Beliebige Tabelle füllen</button>
         </a>
+        
         <a href="login.php">
             <button type="button">Login</button>
         </a>
