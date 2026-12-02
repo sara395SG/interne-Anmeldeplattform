@@ -28,6 +28,10 @@
         <p id="message"></p>
         <p><?php echo "PHP funktioniert! Version: " . phpversion(); ?></p>
 
+        <a href="datenbanktest.php">
+            <button type="button">Anmelden</button>
+        </a>
+
     </main>
 
     <script src="frontend/js/script.js"></script>
