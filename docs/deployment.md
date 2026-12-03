@@ -94,6 +94,19 @@ So wird die (bereits eingerichtete) VM auf den aktuellen Stand des `main`-Branch
 
 5. Verbindung beenden mit `exit`.
 
+Extra: Will man die VM in einer Branch stellen, die nicht die `main` Branch ist (um diese Branch zu testen), folgende Promts im Terminal ausführen. Danach die VM immer wieder in die `main` Branch stellen.
+
+```
+cd /var/www/html/anmeldeplattform
+```
+Hier statt `main` den Namen der Branch schreiben:
+```
+sudo git switch main
+```
+```
+sudo git pull
+```
+
 ### Bibliotheken (Composer)
 
 Auf der VM wird Composer im Moment nicht gebraucht. In `composer.json` steht nur PHPUnit, und zwar unter `require-dev`. Das bedeutet: nur für die Tests (lokal und in GitHub Actions), nicht für die laufende Anwendung.
