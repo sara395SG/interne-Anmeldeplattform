@@ -182,12 +182,7 @@ Für die verbleibenden AGL wird in `versendete_mail` nachgesehen, welche Stufe z
 - **Datenbank:** MySQL ab 8.0.16 oder MariaDB ab 10.2.1. Auf älteren Versionen wird der CHECK-Constraint der Tabelle `benutzer` nicht durchgesetzt und die Anwendung müsste die Regel selbst prüfen. Vor MySQL 5.7.9 bzw. MariaDB 10.2 lässt sich das Schema nicht anlegen.
 - **Zeichensatz:** `utf8mb4` mit der Collation `utf8mb4_unicode_ci` (Groß- und Kleinschreibung sowie Akzente werden bei Vergleichen ignoriert). Die Datenbankverbindung der Anwendung muss ebenfalls auf `utf8mb4` eingestellt sein, z. B. mit `charset=utf8mb4` im PDO-DSN.
 
-## 7. Offene Punkte
-
-- Löschung der Betreuer:innen nach drei Semestern: Beim Löschen eines Semesters verschwinden auch dessen Termine (`anmeldung_start`, `stichtag`). Ist das gewollt, oder soll die Löschung getrennt davon erfolgen?
-- Reicht eine AGL pro AG, auch bei Vertretung oder Wechsel?
-
-## 8. Mögliche Erweiterungen (nicht Teil der Mindestanforderungen)
+## 7. Mögliche Erweiterungen (nicht Teil der Mindestanforderungen)
 
 - Checkbox „stellt keine Betreuer:innen" (z. B. eine Spalte pro AG und Semester)
 - Abwesenheitszeiten der Betreuer:innen (eigene Tabelle mit `betreuer_id`, `von`, `bis`)
