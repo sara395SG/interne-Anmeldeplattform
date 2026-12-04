@@ -154,16 +154,16 @@ Nur bei der Ersteinrichtung nötig. cron ist auf Linux Mint vorinstalliert.
    ```
    Beim ersten Mal wird nach einem Editor gefragt: die Nummer eingeben, die neben `nano` steht. Am Ende der Datei folgende Zeile einfügen:
    ```
-   0 7 * * * /usr/bin/php /var/www/html/anmeldeplattform/backend/cron/taeglich.php >> /var/log/anmeldeplattform/cron-fehler.log 2>&1
+   30 6 * * * /usr/bin/php /var/www/html/anmeldeplattform/backend/cron/taeglich.php >> /var/log/anmeldeplattform/cron-fehler.log 2>&1
    ```
    Speichern mit Strg+O und Enter, beenden mit Strg+X. Danach muss `crontab: installing new crontab` erscheinen.
 
    Bedeutung der Zeile:
-   - `0 7 * * *`: Minute, Stunde, Tag, Monat, Wochentag. Hier: Minute 0, Stunde 7, an jedem Tag, also täglich um 07:00 Uhr.
+   - `30 6 * * *`: Minute, Stunde, Tag, Monat, Wochentag. Hier: Minute 30, Stunde 6, an jedem Tag, also täglich um 06:30 Uhr.
    - `/usr/bin/php .../taeglich.php`: führt das Skript aus. Die Pfade sind vollständig, weil cron nicht weiß, in welchem Ordner man sich befindet.
    - `>> .../cron-fehler.log 2>&1`: hängt Ausgaben und Fehlermeldungen an diese Datei an.
 
-   Zum Testen kann statt `0 7 * * *` vorübergehend `*/2 * * * *` (alle 2 Minuten) eingetragen werden. Danach wieder auf `0 7 * * *` ändern und die Testdatei leeren:
+   Zum Testen kann statt `30 6 * * *` vorübergehend `*/2 * * * *` (alle 2 Minuten) eingetragen werden. Danach wieder auf `30 6 * * *` ändern und die Testdatei leeren:
    ```
    sudo truncate -s 0 /var/log/anmeldeplattform/cron-test.txt
    ```
