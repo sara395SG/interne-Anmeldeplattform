@@ -6,11 +6,12 @@ Entwickelt im Rahmen des TPSE an der TU Darmstadt.
 
 ## Inhalt
 
-1. Repository herunterladen
-2. Anwendung starten
-3. Änderungen übernehmen
-4. Bibliotheken (Composer)
-5. Automatisierte Tests
+1. [Repository herunterladen](#1-repository-herunterladen)
+2. [Anwendung starten](#2-anwendung-starten)
+3. [Änderungen übernehmen](#3-änderungen-übernehmen)
+4. [Datenbank lokal einrichten](#4-datenbank-lokal-einrichten)
+5. [Bibliotheken (Composer)](#5-bibliotheken-composer)
+6. [Automatisierte Tests](#6-automatisierte-tests)
 
 ## Voraussetzungen
 
@@ -93,7 +94,93 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 3. Falls GitHub Desktop Konflikte meldet (zwei Personen haben dieselben Zeilen geändert): Dateien in Visual Studio Code öffnen, entscheiden, welche Version gilt, speichern und committen.
 4. **Push origin** anklicken.
 
-## 4. Bibliotheken (Composer)
+## 4. Datenbank lokal einrichten
+### Voraussetzungen
+
+- **Datenbankserver:** MariaDB ab 10.2.1 oder MySQL ab 8.0.16 (entwickelt und getestet mit MariaDB 10.11)
+- **PHP:** 8.3 (getestet) mit den Erweiterungen `pdo_mysql` und `mbstring`
+- **Unter Windows** lässt sich beides z. B. mit [XAMPP](https://www.apachefriends.org/) installieren. Es enthält MariaDB, Apache, PHP und phpMyAdmin.
+
+Das Schema verwendet den Zeichensatz `utf8mb4` mit der Collation `utf8mb4_unicode_ci`. Eine genaue Beschreibung der Tabellen steht in [`docs/datenbankschema.md`](docs/datenbankschema.md).
+
+### 1. Datenbank anlegen
+
+Datenbankserver starten (bei XAMPP im Control Panel bei „MySQL" auf „Start" klicken). Danach die leere Datenbank anlegen, entweder in phpMyAdmin (`http://localhost/phpmyadmin`, Reiter „SQL"):
+
+```sql
+CREATE DATABASE interne_anmeldeplattform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+oder auf der Kommandozeile:
+```
+C:\xampp\mysql\bin\mysql.exe -u root -p
+```
+Danach `ENTER` drücken, wenn wir lokal kein Passwort wollen. Dann Promt:
+```sql
+CREATE DATABASE interne_anmeldeplattform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 2. Schema einspielen
+
+**Variante A: phpMyAdmin**
+1. Links die Datenbank `interne_anmeldeplattform` auswählen.
+2. Reiter „Importieren" öffnen.
+3. Die Datei `database/database.sql` auswählen, als Zeichensatz `utf-8` einstellen und auf „Importieren" klicken.
+
+**Variante B: Kommandozeile**
+
+```bash
+C:\xampp\mysql\bin\mysql.exe -u root -p
+
+```
+Danach `ENTER` drücken, wenn wir lokal kein Passwort wollen.
+
+Im geöffneten Client (der Pfad ist relativ zum aktuellen Verzeichnis):
+
+```sql
+source database/database.sql;
+```
+
+Unter XAMPP liegt der Client unter `C:\xampp\mysql\bin\mysql.exe`. Die Redirect-Schreibweise `mysql ... < datei.sql` funktioniert in der Windows PowerShell nicht, deshalb hier `source`.
+
+### 3. Prüfen
+
+```sql
+USE interne_anmeldeplattform;
+SHOW TABLES;
+```
+
+Es müssen fünf Tabellen angezeigt werden: `ag`, `benutzer`, `betreuer`, `semester`, `versendete_mail`.
+
+### 4. Datenbankbenutzer anlegen (empfohlen auf der VM, optional auf eigene Computer)
+
+Statt mit `root` sollte die Anwendung mit einem eigenen Benutzer mit eingeschränkten Rechten arbeiten:
+
+```sql
+CREATE USER 'anmeldeplattform'@'localhost' IDENTIFIED BY '<sicheres-passwort>';
+GRANT SELECT, INSERT, UPDATE, DELETE ON interne_anmeldeplattform.* TO 'anmeldeplattform'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+### 5. Anwendung konfigurieren
+
+Die Zugangsdaten stehen in einer lokalen Konfigurationsdatei, die nicht ins Repository gehört:
+
+1. `config.example.php` nach `config.php` kopieren.
+2. Host (`localhost`), Datenbankname (`interne_anmeldeplattform`), Benutzer (`root`) und Passwort(` `) eintragen.
+
+`config.php` steht in der `.gitignore`. Zugangsdaten dürfen nie committet werden.
+
+### Datenbank zurücksetzen
+
+Das Skript legt nur Tabellen an und löscht nichts. Ein zweites Einspielen in dieselbe Datenbank bricht deshalb mit der Meldung ab, dass die Tabellen bereits existieren. Zum Zurücksetzen die Datenbank löschen und ab Schritt 1 neu anlegen:
+
+```sql
+DROP DATABASE interne_anmeldeplattform;
+```
+
+Dabei gehen alle Daten verloren. Für Entwicklung und Tests werden ausschließlich fiktive Daten verwendet.
+
+## 5. Bibliotheken (Composer)
 
 Composer installiert die PHP-Bibliotheken, die das Projekt braucht.
 
@@ -129,7 +216,7 @@ Nötig nach dem ersten Klonen und nach jedem Pull, bei dem sich `composer.json` 
 1. In einer eigenen Branch `composer update` ausführen. Das installiert die neuesten Versionen, die `composer.json` erlaubt, und aktualisiert `composer.lock`.
 2. `composer.lock` committen, pushen und Pull Request erstellen. Die automatisierten Tests zeigen, ob mit den neuen Versionen noch alles funktioniert.
 
-## 5. Automatisierte Tests
+## 6. Automatisierte Tests
 
 Die Tests liegen im Ordner `tests/`. Sie laufen bei jedem Push und jedem Pull Request automatisch über GitHub Actions. Das Ergebnis (✓ oder ✗) steht im Pull Request und in der Spalte **Actions**. Dort sieht man bei einem Fehler auch, welcher Test fehlgeschlagen ist.
 
