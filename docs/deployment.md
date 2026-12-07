@@ -239,5 +239,9 @@ Bei der Ersteinrichtung und danach ab und zu (z. B. einmal im Monat), damit die 
 ## Hinweise für die Entwicklung
 
 - Keine Passwörter oder Zugangsdaten ins Repository einchecken, da es öffentlich ist.
-- Alles im Installationsordner ist über den Browser abrufbar. Dateien mit Zugangsdaten oder echten Daten (z. B. eine Konfigurationsdatei mit dem Datenbank-Passwort) deshalb außerhalb von `/var/www/html` ablegen oder als `.php`-Datei, die nichts ausgibt.
+- Zugangsdaten stehen in `config.php`:
+  - Im Browser wird die Datei ausgeführt, nicht angezeigt. Deshalb darf sie nichts ausgeben (kein `echo`).
+  - Sie steht in der `.gitignore` und landet nicht im öffentlichen Repository.
+  - Weitere Zugangsdaten ebenfalls dort eintragen.
+- Dateien mit echten Daten (z. B. Datenbank-Sicherungen, CSV-Exporte) nicht im Installationsordner speichern, weil sie dort über den Browser abrufbar wären.
 - Pfade zu CSS-, JS- und anderen Dateien im Code relativ angeben (z. B. `frontend/css/style.css`, nicht `/frontend/css/style.css`), weil die Anwendung in einem Unterordner liegt.
