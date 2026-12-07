@@ -11,14 +11,14 @@ Zugangsdaten stehen nicht im öffentlichen Repository und werden vom Auftraggebe
 - Installationsordner: `/var/www/html/anmeldeplattform`
 - Adresse im Browser: `http://VM-IP/anmeldeplattform/`
 - Die VM ist nur aus dem Institutsnetz bzw. per VPN erreichbar. Aus dem übrigen TU-Netz (z. B. eduroam) und aus dem Internet ist sie nicht erreichbar.
-- Tägliche Ausführung: cron startet `backend/cron/taeglich.php` jeden Tag um 07:00 Uhr als Benutzer `www-data` (siehe „Tägliche Ausführung (Cron-Job)“)
+- Tägliche Ausführung: cron startet `backend/cron/taeglich.php` jeden Tag um 07:00 Uhr als Benutzer `www-data` (siehe [„Tägliche Ausführung (Cron-Job)“](#tägliche-ausführung-cron-job))
 
 ## Inhalt
 - [Verbindung zur VM](#verbindung-zur-vm)
 - [Ersteinrichtung](#ersteinrichtung)
 - [Update der Anwendung](#update-der-anwendung)
   - [Bibliotheken (Composer)](#bibliotheken-composer)
-- [Tägliche Ausführung(Cron-Job)](#tägliche-ausführung-(cron-job))
+- [Tägliche Ausführung (Cron-Job)](#tägliche-ausführung-cron-job)
   - [Einrichtung](#einrichtung)
   - [Kontrolle](#kontrolle)
 - [System aktualisieren](#system-aktualisieren)
@@ -77,7 +77,7 @@ Nur nötig, wenn die Anwendung auf einer VM installiert wird, auf der sie noch n
 
 6. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
 
-7. Tägliche Ausführung einrichten wie unter „Tägliche Ausführung (Cron-Job)“ beschrieben.
+7. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job)“](#tägliche-ausführung-cron-job) beschrieben.
 
 ## Update der Anwendung
 
