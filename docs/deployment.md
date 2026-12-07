@@ -13,6 +13,17 @@ Zugangsdaten stehen nicht im öffentlichen Repository und werden vom Auftraggebe
 - Die VM ist nur aus dem Institutsnetz bzw. per VPN erreichbar. Aus dem übrigen TU-Netz (z. B. eduroam) und aus dem Internet ist sie nicht erreichbar.
 - Tägliche Ausführung: cron startet `backend/cron/taeglich.php` jeden Tag um 07:00 Uhr als Benutzer `www-data` (siehe „Tägliche Ausführung (Cron-Job)“)
 
+## Inhalt
+- [Verbindung zur VM](#verbindung-zur-vm)
+- [Ersteinrichtung](#ersteinrichtung)
+- [Update der Anwendung](#update-der-anwendung)
+  - [Bibliotheken (Composer)](#bibliotheken-composer)
+- [Tägliche Ausführung(Cron-Job)](#tägliche-ausführung-(cron-job))
+  - [Einrichtung](#einrichtung)
+  - [Kontrolle](#kontrolle)
+- [System aktualisieren](#system-aktualisieren)
+- [Hinweise für die Entwicklung](#hinweise-für-die-entwicklung)
+
 ## Verbindung zur VM
 
 Mit VPN-Zugang verbindet man sich direkt:
@@ -96,6 +107,20 @@ So wird die (bereits eingerichtete) VM auf den aktuellen Stand des `main`-Branch
 4. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Änderungen müssen sichtbar sein.
 
 5. Verbindung beenden mit `exit`.
+
+### Bibliotheken (Composer)
+
+Auf der VM wird Composer im Moment nicht gebraucht. In `composer.json` steht nur PHPUnit, und zwar unter `require-dev`. Das bedeutet: nur für die Tests (lokal und in GitHub Actions), nicht für die laufende Anwendung.
+
+Sobald die Anwendung selbst eine Bibliothek verwendet (z. B. PHPMailer für die Erinnerungsmails), steht diese unter `require` und muss auch auf der VM installiert werden, weil der Ordner `vendor/` nicht im Repository liegt. Dann:
+
+- einmalig Composer installieren: `sudo apt install composer`
+- nach jedem Update, bei dem in der Ausgabe von `git pull` die Datei `composer.json` oder `composer.lock` auftaucht, im Installationsordner ausführen:
+
+  ```
+  sudo composer install --no-dev
+  ```
+  `--no-dev` installiert nur die Bibliotheken unter `require` und lässt die Test-Bibliotheken weg. Composer warnt, dass es als root läuft, und fragt `Continue as root/super user [yes]?`. Mit Enter bestätigen.
 
 ## Tägliche Ausführung (Cron-Job)
 
@@ -185,20 +210,6 @@ Für jeden Tag muss genau eine Zeile mit Datum und 07:00 Uhr dastehen.
 cat /var/log/anmeldeplattform/cron-fehler.log
 ```
 Die Datei muss leer sein. Sie wird bei der ersten Ausführung durch cron angelegt. Existiert sie nicht, hat cron das Skript noch nie gestartet.
-
-### Bibliotheken (Composer)
-
-Auf der VM wird Composer im Moment nicht gebraucht. In `composer.json` steht nur PHPUnit, und zwar unter `require-dev`. Das bedeutet: nur für die Tests (lokal und in GitHub Actions), nicht für die laufende Anwendung.
-
-Sobald die Anwendung selbst eine Bibliothek verwendet (z. B. PHPMailer für die Erinnerungsmails), steht diese unter `require` und muss auch auf der VM installiert werden, weil der Ordner `vendor/` nicht im Repository liegt. Dann:
-
-- einmalig Composer installieren: `sudo apt install composer`
-- nach jedem Update, bei dem in der Ausgabe von `git pull` die Datei `composer.json` oder `composer.lock` auftaucht, im Installationsordner ausführen:
-
-  ```
-  sudo composer install --no-dev
-  ```
-  `--no-dev` installiert nur die Bibliotheken unter `require` und lässt die Test-Bibliotheken weg. Composer warnt, dass es als root läuft, und fragt `Continue as root/super user [yes]?`. Mit Enter bestätigen.
 
 ## System aktualisieren
 
