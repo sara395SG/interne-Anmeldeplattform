@@ -77,7 +77,7 @@ Nur nötig, wenn die Anwendung auf einer VM installiert wird, auf der sie noch n
 
 6. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
 
-7. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job)“](#tägliche-ausführung-cron-job) beschrieben.
+7. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job) - Einrichtung“](#einrichtung) beschrieben.
 
 ## Update der Anwendung
 
@@ -134,7 +134,7 @@ Aktuell schreibt `taeglich.php` zum Test nur Datum und Uhrzeit in die Datei `/va
 
 Nur bei der Ersteinrichtung nötig. cron ist auf Linux Mint vorinstalliert.
 
-1. Mit der VM verbinden (siehe oben).
+1. Mit der VM verbinden (siehe [Verbindung zur VM](#verbindung-zur-vm)).
 
 2. Prüfen, ob cron läuft:
    ```
