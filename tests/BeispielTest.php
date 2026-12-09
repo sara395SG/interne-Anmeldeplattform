@@ -1,5 +1,5 @@
 <?php
-//Erste beiden Zeilen immer so schreiben
+// Folgende Zeile immer so schreiben
 use PHPUnit\Framework\TestCase;
 
 // Um Funktionen aus unserem Code zu testen, muss hier die Datei geladen werden, in der sie stehen
