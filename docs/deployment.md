@@ -11,7 +11,7 @@ Zugangsdaten stehen nicht im öffentlichen Repository und werden vom Auftraggebe
 - Installationsordner: `/var/www/html/anmeldeplattform`
 - Adresse im Browser: `http://VM-IP/anmeldeplattform/`
 - Die VM ist nur aus dem Institutsnetz bzw. per VPN erreichbar. Aus dem übrigen TU-Netz (z. B. eduroam) und aus dem Internet ist sie nicht erreichbar.
-- Tägliche Ausführung: cron startet `backend/cron/taeglich.php` jeden Tag um 07:00 Uhr als Benutzer `www-data` (siehe [„Tägliche Ausführung (Cron-Job)“](#tägliche-ausführung-cron-job))
+- Tägliche Ausführung: cron startet `backend/cron/taeglich.php` jeden Tag um 06:30 Uhr als Benutzer `www-data` (siehe [„Tägliche Ausführung (Cron-Job)“](#tägliche-ausführung-cron-job))
 
 ## Inhalt
 - [Verbindung zur VM](#verbindung-zur-vm)
@@ -124,7 +124,7 @@ Sobald die Anwendung selbst eine Bibliothek verwendet (z. B. PHPMailer für die 
 
 ## Tägliche Ausführung (Cron-Job)
 
-Einige Aufgaben erledigt die Anwendung einmal täglich automatisch. Dafür startet das Programm cron auf der VM jeden Tag um 07:00 Uhr die Datei `backend/cron/taeglich.php`. Sie ist der einzige Einstiegspunkt für alle täglichen Aufgaben: Neue Aufgaben werden im Code in `taeglich.php` ergänzt, nicht als eigener Cron-Job.
+Einige Aufgaben erledigt die Anwendung einmal täglich automatisch. Dafür startet das Programm cron auf der VM jeden Tag um 06:30 Uhr die Datei `backend/cron/taeglich.php`. Sie ist der einzige Einstiegspunkt für alle täglichen Aufgaben: Neue Aufgaben werden im Code in `taeglich.php` ergänzt, nicht als eigener Cron-Job.
 
 Die Einstellung für cron (die „crontab“) liegt nicht im Repository, sondern nur auf der VM. Deshalb wird sie bei einer neuen Installation einmalig von Hand eingerichtet.
 
@@ -204,7 +204,7 @@ Nur bei der Ersteinrichtung nötig. cron ist auf Linux Mint vorinstalliert.
 ```
 cat /var/log/anmeldeplattform/cron-test.txt
 ```
-Für jeden Tag muss genau eine Zeile mit Datum und 07:00 Uhr dastehen.
+Für jeden Tag muss genau eine Zeile mit Datum und 06:30 Uhr dastehen.
 
 ```
 cat /var/log/anmeldeplattform/cron-fehler.log
