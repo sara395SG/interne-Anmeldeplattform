@@ -25,6 +25,6 @@ $zeile = date('Y-m-d H:i:s') . PHP_EOL; //PHP_EOL --> Zeilenumbruch ("End Of Lin
 
 // file_put_contents schreibt $zeile am Ende von $logDatei und gibt false zurück, wenn das schreiben fehlschlägt
 if (file_put_contents($logDatei, $zeile, FILE_APPEND) === false) {
-    fwrite(STDERR, "Konnte nicht in $logDatei schreiben.\n"); // Fehler landet in STDERR (cron-fehler.log)
+    fwrite(STDERR, "Konnte nicht in $logDatei schreiben.\n"); // Fehler landet in STDERR (/var/log/anmeldeplattform/cron-fehler.log)
     exit(1);
 }
