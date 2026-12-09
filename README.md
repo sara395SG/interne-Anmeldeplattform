@@ -153,4 +153,4 @@ Die Datei `.github/workflows/automatisierte-tests.yml` legt fest, was GitHub bei
 
 ## 6. Tägliche Ausführung auf dem Server
 
-Auf dem Server startet cron die Datei `backend/cron/taeglich.php` einmal täglich automatisch. Wie man das einrichtet und prüft, steht in [docs/deployment.md](docs/deployment.md) im Abschnitt „Tägliche Ausführung (Cron-Job)“. Lokal (XAMPP) ist dafür nichts einzurichten.
+Auf dem Server startet cron die Datei `backend/cron/taeglich.php` einmal täglich automatisch. Wie man das einrichtet und prüft, steht in [docs/deployment.md](docs/deployment.md) im Abschnitt [„Tägliche Ausführung (Cron-Job)“]((docs/deployment.md#tägliche-ausführung-cron-job)). Lokal (XAMPP) ist dafür nichts einzurichten.
