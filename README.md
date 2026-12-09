@@ -80,7 +80,7 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 
 ### Review und Merge (Reviewer)
 
-1. Im Pull Request unter **Files changed** den Code anhand der Code-Review-Checkliste prüfen.
+1. Im Pull Request unter **Files changed** den Code anhand der Code-Review-Checkliste prüfen (liegt im Team Drive).
 2. Wenn etwas geändert werden muss: Kommentar schreiben (bzw. Kleinigkeiten selbst ändern). Die Autorin bzw. der Autor ändert den Code in derselben Branch und pusht erneut. Der Pull Request aktualisiert sich automatisch.
 3. Wenn alles passt und die Tests grün sind: **Review changes → Approve**.
 4. **Merge pull request** und **Confirm merge** anklicken.
@@ -150,3 +150,7 @@ Nicht nötig, weil die Tests ohnehin bei jedem Push laufen. Lokal sieht man das 
 ### Workflow-Datei
 
 Die Datei `.github/workflows/automatisierte-tests.yml` legt fest, was GitHub bei jedem Push und Pull Request ausführt. Sie betrifft die Tests aller Teammitglieder, deshalb nur nach Absprache ändern.
+
+## 6. Tägliche Ausführung auf dem Server
+
+Auf dem Server startet cron die Datei `backend/cron/taeglich.php` einmal täglich automatisch. Wie man das einrichtet und prüft, steht in [docs/deployment.md](docs/deployment.md) im Abschnitt [„Tägliche Ausführung (Cron-Job)“](docs/deployment.md#tägliche-ausführung-cron-job). Lokal (XAMPP) ist dafür nichts einzurichten.
