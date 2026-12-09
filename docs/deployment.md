@@ -12,6 +12,7 @@ Zugangsdaten stehen nicht im öffentlichen Repository und werden vom Auftraggebe
 - Adresse im Browser: `http://VM-IP/anmeldeplattform/`
 - Die VM ist nur aus dem Institutsnetz bzw. per VPN erreichbar. Aus dem übrigen TU-Netz (z. B. eduroam) und aus dem Internet ist sie nicht erreichbar.
 - Datenbank: MariaDB 10.11, Datenbank `interne_anmeldeplattform`, Benutzer `anmeldeplattform@localhost`
+- Tägliche Ausführung: cron startet `backend/cron/taeglich.php` jeden Tag um 06:30 Uhr als Benutzer `www-data` (siehe [„Tägliche Ausführung (Cron-Job)“](#tägliche-ausführung-cron-job))
 
 ## Inhalt
 - [Verbindung zur VM](#verbindung-zur-vm)
@@ -20,6 +21,9 @@ Zugangsdaten stehen nicht im öffentlichen Repository und werden vom Auftraggebe
 - [Manuell auf die Datenbank zugreifen](#manuell-auf-die-datenbank-zugreifen)
 - [Update der Anwendung](#update-der-anwendung)
   - [Bibliotheken (Composer)](#bibliotheken-composer)
+- [Tägliche Ausführung (Cron-Job)](#tägliche-ausführung-cron-job)
+  - [Einrichtung](#einrichtung)
+  - [Kontrolle](#kontrolle)
 - [System aktualisieren](#system-aktualisieren)
 - [Hinweise für die Entwicklung](#hinweise-für-die-entwicklung)
 
@@ -75,6 +79,7 @@ Nur nötig, wenn die Anwendung auf einer VM installiert wird, auf der sie noch n
    ```
 6. Datenbank einrichten, wie unter [„Datenbank einrichten“](#datenbank-einrichten) beschrieben.
 7. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
+8. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job) - Einrichtung“](#einrichtung) beschrieben.
 
 ## Datenbank einrichten
 
@@ -173,6 +178,7 @@ So wird die (bereits eingerichtete) VM auf den aktuellen Stand des `main`-Branch
    sudo git pull
    ```
    `git pull` lädt nur die Änderungen seit dem letzten Update. `sudo` ist nötig, weil der Ordner dem Administrator (root) gehört. Aus demselben Grund müssen auch andere git-Befehle in diesem Ordner mit `sudo` ausgeführt werden, sonst meldet git `dubious ownership`.
+
 3. Prüfen, ob die VM den aktuellen Stand hat:
    ```
    sudo git status
@@ -216,6 +222,95 @@ Sobald die Anwendung selbst eine Bibliothek verwendet (z. B. PHPMailer für die 
   ```
   `--no-dev` installiert nur die Bibliotheken unter `require` und lässt die Test-Bibliotheken weg. Composer warnt, dass es als root läuft, und fragt `Continue as root/super user [yes]?`. Mit Enter bestätigen.
 
+## Tägliche Ausführung (Cron-Job)
+
+Einige Aufgaben erledigt die Anwendung einmal täglich automatisch. Dafür startet das Programm cron auf der VM jeden Tag um 06:30 Uhr die Datei `backend/cron/taeglich.php`. Sie ist der einzige Einstiegspunkt für alle täglichen Aufgaben: Neue Aufgaben werden im Code in `taeglich.php` ergänzt, nicht als eigener Cron-Job.
+
+Die Einstellung für cron (die „crontab“) liegt nicht im Repository, sondern nur auf der VM. Deshalb wird sie bei einer neuen Installation einmalig von Hand eingerichtet.
+
+Aktuell schreibt `taeglich.php` zum Test nur Datum und Uhrzeit in die Datei `/var/log/anmeldeplattform/cron-test.txt`.
+
+### Einrichtung
+
+Nur bei der Ersteinrichtung nötig. cron ist auf Linux Mint vorinstalliert.
+
+1. Mit der VM verbinden (siehe [Verbindung zur VM](#verbindung-zur-vm)).
+
+2. Prüfen, ob cron läuft:
+   ```
+   systemctl status cron
+   ```
+   Dort muss `active (running)` stehen. Anzeige mit `q` beenden.
+
+3. Prüfen, ob die Zeitzone stimmt, weil cron die Uhrzeit der VM verwendet:
+   ```
+   timedatectl
+   ```
+   Bei `Time zone` muss `Europe/Berlin` stehen. Falls nicht:
+   ```
+   sudo timedatectl set-timezone Europe/Berlin
+   ```
+   ```
+   sudo systemctl restart cron
+   ```
+   cron liest die Zeitzone nur beim Start, deshalb der Neustart.
+
+4. Ordner für die Log-Dateien anlegen und dem Benutzer `www-data` übergeben:
+   ```
+   sudo mkdir /var/log/anmeldeplattform
+   ```
+   ```
+   sudo chown www-data:www-data /var/log/anmeldeplattform
+   ```
+   Der Ordner liegt außerhalb von `/var/www/html`, damit die Dateien nicht über den Browser abrufbar sind. `www-data` ist der Benutzer, mit dem Apache läuft. cron führt das Skript ebenfalls als `www-data` aus, deshalb muss ihm der Ordner gehören.
+
+5. Das Skript einmal von Hand genau so ausführen, wie cron es aufruft:
+   ```
+   sudo -u www-data /usr/bin/php /var/www/html/anmeldeplattform/backend/cron/taeglich.php
+   ```
+   ```
+   cat /var/log/anmeldeplattform/cron-test.txt
+   ```
+   Es muss eine Zeile mit dem aktuellen Datum und der Uhrzeit erscheinen. Funktioniert das hier nicht, funktioniert es auch mit cron nicht, und die Fehlermeldung ist hier direkt sichtbar.
+
+6. Die tägliche Ausführung in die crontab von `www-data` eintragen:
+   ```
+   sudo crontab -u www-data -e
+   ```
+   Beim ersten Mal wird nach einem Editor gefragt: die Nummer eingeben, die neben `nano` steht. Am Ende der Datei folgende Zeile einfügen:
+   ```
+   30 6 * * * /usr/bin/php /var/www/html/anmeldeplattform/backend/cron/taeglich.php >> /var/log/anmeldeplattform/cron-fehler.log 2>&1
+   ```
+   Speichern mit Strg+O und Enter, beenden mit Strg+X. Danach muss `crontab: installing new crontab` erscheinen.
+
+   Bedeutung der Zeile:
+   - `30 6 * * *`: Minute, Stunde, Tag, Monat, Wochentag. Hier: Minute 30, Stunde 6, an jedem Tag, also täglich um 06:30 Uhr.
+   - `/usr/bin/php .../taeglich.php`: führt das Skript aus. Die Pfade sind vollständig, weil cron nicht weiß, in welchem Ordner man sich befindet.
+   - `>> .../cron-fehler.log 2>&1`: hängt Ausgaben und Fehlermeldungen an diese Datei an.
+
+   Zum Testen kann statt `30 6 * * *` vorübergehend `*/2 * * * *` (alle 2 Minuten) eingetragen werden. Danach wieder auf `30 6 * * *` ändern und die Testdatei leeren:
+   ```
+   sudo truncate -s 0 /var/log/anmeldeplattform/cron-test.txt
+   ```
+
+7. Prüfen, ob die Zeile gespeichert wurde:
+   ```
+   sudo crontab -u www-data -l
+   ```
+   Die Zeile aus Schritt 6 muss am Ende stehen.
+
+### Kontrolle
+
+```
+cat /var/log/anmeldeplattform/cron-test.txt
+```
+Für jeden Tag muss genau eine Zeile mit Datum und 06:30 Uhr dastehen.
+
+```
+cat /var/log/anmeldeplattform/cron-fehler.log
+```
+Die Datei muss leer sein. Sie wird bei der ersten Ausführung durch cron angelegt. Existiert sie nicht, hat cron das Skript noch nie gestartet.
+
 ## System aktualisieren
 
 Bei der Ersteinrichtung und danach ab und zu (z. B. einmal im Monat), damit die VM Sicherheitsupdates bekommt.
@@ -245,3 +340,4 @@ Bei der Ersteinrichtung und danach ab und zu (z. B. einmal im Monat), damit die 
   - Weitere Zugangsdaten ebenfalls dort eintragen.
 - Dateien mit echten Daten (z. B. Datenbank-Sicherungen, CSV-Exporte) nicht im Installationsordner speichern, weil sie dort über den Browser abrufbar wären.
 - Pfade zu CSS-, JS- und anderen Dateien im Code relativ angeben (z. B. `frontend/css/style.css`, nicht `/frontend/css/style.css`), weil die Anwendung in einem Unterordner liegt.
+- Tägliche Aufgaben werden in `backend/cron/taeglich.php` unterhalb der Prüfung auf `PHP_SAPI` aufgerufen, nicht als eigener Cron-Job. Liegt eine Aufgabe in einer anderen Datei, enthält diese nur Funktionen, die `taeglich.php` aufruft, und keinen Code außerhalb von Funktionen.
