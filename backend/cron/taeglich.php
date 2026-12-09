@@ -19,7 +19,7 @@ if (PHP_SAPI !== 'cli') {
 
 date_default_timezone_set('Europe/Berlin');
 
-//Ordner muss vorher angelegt werden (Siehe docs/deployment.md). liegt außerhalb von /var/www/html damit es nicht über den Browser abrufbar ist
+//Ordner var/log/anmeldeplattform/ muss vorher angelegt werden (Siehe docs/deployment.md). Es liegt außerhalb von /var/www/html damit es nicht über den Browser abrufbar ist
 $logDatei = '/var/log/anmeldeplattform/cron-test.txt';
 $zeile = date('Y-m-d H:i:s') . PHP_EOL; //PHP_EOL --> Zeilenumbruch ("End Of Line")
 
