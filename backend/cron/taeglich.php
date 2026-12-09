@@ -1,7 +1,7 @@
 <?php
 /* 
 * Tägliche Ausführung (Cron-Job). Wird einmal täglich von cron auf der VM gestartet 
-* (Einrichtung:siehe docs/deployment.md)
+* (Einrichtung: siehe docs/deployment.md)
 *
 * Cron ruft nur diese Datei auf. Sie ist der einzige Einstiegspunkt für alle täglichen Aufgaben.
 *
