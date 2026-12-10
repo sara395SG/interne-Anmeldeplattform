@@ -7,6 +7,33 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    
+    services:
+      mariadb:
+        image: mariadb:10.11
+        
+        env:
+          MARIADB_ROOT_PASSWORD: root_test
+          MARIADB_DATABASE: interne_anmeldeplattform_test
+          MARIADB_USER: test
+          MARIADB_PASSWORD: test
+
+        ports:
+          - 3306:3306
+          
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+          
+    env:
+      TEST_DB_HOST: 127.0.0.1
+      TEST_DB_PORT: 3306
+      TEST_DB_NAME: interne_anmeldeplattform_test
+      TEST_DB_USER: test
+      TEST_DB_PASSWORD: test
+    
     steps:
     - name: Code aus dem Repo holen
       uses: actions/checkout@v4
@@ -15,6 +42,7 @@ jobs:
       uses: shivammathur/setup-php@v2
       with:
         php-version: '8.3'
+        extensions: pdo_mysql
 
     - name: PHP-Syntax prüfen
       run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
