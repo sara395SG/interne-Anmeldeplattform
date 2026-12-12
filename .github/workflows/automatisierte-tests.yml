@@ -15,6 +15,9 @@ jobs:
       uses: shivammathur/setup-php@v2
       with:
         php-version: '8.3'
+
+    - name: PHP-Syntax prüfen
+      run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
         
     - name: Abhängigkeiten installieren (laut composer.json)
       run: composer install --no-interaction --no-progress
