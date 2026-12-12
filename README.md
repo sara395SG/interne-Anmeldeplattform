@@ -4,17 +4,20 @@ Webanwendung, über die die Arbeitsgruppenleiter:innen eines Instituts ihre Mita
 
 Entwickelt im Rahmen des TPSE an der TU Darmstadt.
 
+Diese README beschreibt, wie man die Anwendung auf dem eigenen Computer für die Entwicklung einrichtet. Wie die Anwendung auf der Instituts-VM eingerichtet, aktualisiert und gewartet wird, steht in [docs/deployment.md](docs/deployment.md).
+
 ## Inhalt
 
-1. Repository herunterladen
-2. Anwendung starten
-3. Änderungen übernehmen
-4. Bibliotheken (Composer)
-5. Automatisierte Tests
+1. [Repository herunterladen](#1-repository-herunterladen)
+2. [Anwendung starten](#2-anwendung-starten)
+3. [Änderungen übernehmen](#3-änderungen-übernehmen)
+4. [Datenbank lokal einrichten](#4-datenbank-lokal-einrichten)
+5. [Bibliotheken (Composer)](#5-bibliotheken-composer)
+6. [Automatisierte Tests](#6-automatisierte-tests)
 
 ## Voraussetzungen
 
-- [XAMPP](https://www.apachefriends.org/de/index.html) mit Apache und PHP
+- [XAMPP](https://www.apachefriends.org/de/index.html) mit Apache, PHP und MySQL
 - [GitHub Desktop](https://desktop.github.com/)
 - [Visual Studio Code](https://code.visualstudio.com/)
 
@@ -24,7 +27,7 @@ Entwickelt im Rahmen des TPSE an der TU Darmstadt.
 2. **File → Clone repository…** auswählen.
 3. Das Repository `interne-Anmeldeplattform` auswählen.
 4. Als lokalen Speicherort den Ordner `C:\xampp\htdocs\TPSE_Webanwendung\interne-Anmeldeplattform` festlegen
-   (macOS: /Applications/XAMPP/xamppfiles/htdocs/TPSE_Webanwendung/interne-Anmeldeplattform).
+   (macOS: `/Applications/XAMPP/xamppfiles/htdocs/TPSE_Webanwendung/interne-Anmeldeplattform`).
 6. Auf **Clone** klicken.
 
 ## 2. Anwendung starten
@@ -39,8 +42,6 @@ Entwickelt im Rahmen des TPSE an der TU Darmstadt.
 
 Die Anwendung wird über den lokalen Apache-Webserver ausgeführt.
 
-**Hinweis:** Für die aktuelle Minimalversion ist kein separater Build-Schritt erforderlich. MySQL/MariaDB wird erst benötigt, wenn die Datenbankfunktionen verwendet werden.
-
 ## 3. Änderungen übernehmen
 
 Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umgesetzt und erst nach erfolgreichen Tests und einem Code Review in `main` übernommen. So bleibt `main` immer lauffähig.
@@ -51,7 +52,7 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 2. Oben bei **Current branch** `main` auswählen.
 3. **Fetch origin** anklicken.
 4. Falls neue Änderungen vorhanden sind, **Pull origin** auswählen.
-5. Falls sich `composer.json` oder `composer.lock` geändert hat: `composer install` ausführen (siehe Abschnitt 4).
+5. Falls sich `composer.json` oder `composer.lock` geändert hat: `composer install` ausführen (siehe Abschnitt [Bibliotheken (Composer)](#5-bibliotheken-composer)).
 
 ### Neues Issue beginnen
 
@@ -93,7 +94,101 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 3. Falls GitHub Desktop Konflikte meldet (zwei Personen haben dieselben Zeilen geändert): Dateien in Visual Studio Code öffnen, entscheiden, welche Version gilt, speichern und committen.
 4. **Push origin** anklicken.
 
-## 4. Bibliotheken (Composer)
+## 4. Datenbank lokal einrichten
+### Voraussetzungen
+
+- **Datenbankserver:** MariaDB ab 10.2.1 oder MySQL ab 8.0.16 (entwickelt und getestet mit MariaDB 10.11)
+- **PHP:** 8.3 (getestet) mit den Erweiterungen `pdo_mysql` und `mbstring`
+- **Unter Windows** lässt sich beides z. B. mit [XAMPP](https://www.apachefriends.org/) installieren. Es enthält MariaDB, Apache, PHP und phpMyAdmin.
+
+Das Schema verwendet den Zeichensatz `utf8mb4` mit der Collation `utf8mb4_unicode_ci`. Eine genaue Beschreibung der Tabellen steht in [`docs/datenbankschema.md`](docs/datenbankschema.md).
+
+### 1. Datenbank anlegen
+
+Datenbankserver starten (bei XAMPP im Control Panel bei „MySQL" auf „Start" klicken). Danach die leere Datenbank anlegen, entweder in phpMyAdmin (`http://localhost/phpmyadmin`, Reiter „SQL"):
+
+```sql
+CREATE DATABASE interne_anmeldeplattform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+oder auf der Kommandozeile:
+Für Windows:
+```
+C:\xampp\mysql\bin\mysql.exe -u root -p
+```
+Für macOS:
+```
+/Applications/XAMPP/xamppfiles/bin/mysql -u root -p
+```
+Bei der Passwortabfrage `ENTER` drücken, wenn `root` lokal kein Passwort hat. Dann im Prompt:
+```sql
+CREATE DATABASE interne_anmeldeplattform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 2. Schema einspielen
+
+**Variante A: phpMyAdmin**
+1. Links die Datenbank `interne_anmeldeplattform` auswählen.
+2. Reiter „Importieren" öffnen.
+3. Die Datei `database/database.sql` auswählen, als Zeichensatz `utf-8` einstellen und auf „Importieren" klicken.
+
+**Variante B: Kommandozeile**
+Für Windows:
+```bash
+C:\xampp\mysql\bin\mysql.exe -u root -p
+```
+Für macOS:
+```
+/Applications/XAMPP/xamppfiles/bin/mysql -u root -p
+```
+Danach `ENTER` drücken, wenn wir lokal kein Passwort wollen.
+
+Im geöffneten Client (der Pfad ist relativ zum aktuellen Verzeichnis):
+
+```sql
+source database/database.sql;
+```
+
+Unter XAMPP liegt der Client unter `C:\xampp\mysql\bin\mysql.exe`. Die Redirect-Schreibweise `mysql ... < datei.sql` funktioniert in der Windows PowerShell nicht, deshalb hier `source`.
+
+### 3. Prüfen
+
+```sql
+USE interne_anmeldeplattform;
+SHOW TABLES;
+```
+
+Es müssen fünf Tabellen angezeigt werden: `ag`, `benutzer`, `betreuer`, `semester`, `versendete_mail`.
+
+### 4. Datenbankbenutzer anlegen (empfohlen auf der VM, optional auf dem eigenen Computer)
+
+Statt mit `root` sollte die Anwendung mit einem eigenen Benutzer mit eingeschränkten Rechten arbeiten:
+
+```sql
+CREATE USER 'anmeldeplattform'@'localhost' IDENTIFIED BY '<sicheres-passwort>';
+GRANT SELECT, INSERT, UPDATE, DELETE ON interne_anmeldeplattform.* TO 'anmeldeplattform'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+### 5. Anwendung konfigurieren
+
+Die Zugangsdaten stehen in einer lokalen Konfigurationsdatei, die nicht ins Repository gehört:
+
+1. `config.example.php` nach `config.php` kopieren.
+2. Host (`localhost`), Datenbankname (`interne_anmeldeplattform`), Benutzer (den Benutzer aus Schritt 4, lokal auch `root`) und Passwort(lokal meist leer) eintragen.
+
+`config.php` steht in der `.gitignore`. Zugangsdaten dürfen nie committet werden.
+
+### Datenbank zurücksetzen
+
+Das Skript legt nur Tabellen an und löscht nichts. Ein zweites Einspielen in dieselbe Datenbank bricht deshalb mit der Meldung ab, dass die Tabellen bereits existieren. Zum Zurücksetzen die Datenbank löschen und ab Schritt 1 neu anlegen:
+
+```sql
+DROP DATABASE interne_anmeldeplattform;
+```
+
+Dabei gehen alle Daten verloren. Für Entwicklung und Tests werden ausschließlich fiktive Daten verwendet.
+
+## 5. Bibliotheken (Composer)
 
 Composer installiert die PHP-Bibliotheken, die das Projekt braucht.
 
@@ -129,7 +224,7 @@ Nötig nach dem ersten Klonen und nach jedem Pull, bei dem sich `composer.json` 
 1. In einer eigenen Branch `composer update` ausführen. Das installiert die neuesten Versionen, die `composer.json` erlaubt, und aktualisiert `composer.lock`.
 2. `composer.lock` committen, pushen und Pull Request erstellen. Die automatisierten Tests zeigen, ob mit den neuen Versionen noch alles funktioniert.
 
-## 5. Automatisierte Tests
+## 6. Automatisierte Tests
 
 Die Tests liegen im Ordner `tests/`. Sie laufen bei jedem Push und jedem Pull Request automatisch über GitHub Actions. Das Ergebnis (✓ oder ✗) steht im Pull Request und in der Spalte **Actions**. Dort sieht man bei einem Fehler auch, welcher Test fehlgeschlagen ist.
 
@@ -144,7 +239,7 @@ Die Tests liegen im Ordner `tests/`. Sie laufen bei jedem Push und jedem Pull Re
 
 Nicht nötig, weil die Tests ohnehin bei jedem Push laufen. Lokal sieht man das Ergebnis aber sofort, ohne pushen zu müssen.
 
-1. Composer installieren und `composer install` ausführen (siehe Abschnitt 4).
+1. Composer installieren und `composer install` ausführen (siehe Abschnitt [Bibliotheken (Composer)](#5-bibliotheken-composer)).
 2. Windows: `vendor\bin\phpunit tests`, macOS: `vendor/bin/phpunit tests`
 
 ### Workflow-Datei
