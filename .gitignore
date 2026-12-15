@@ -1,3 +1,7 @@
 vendor/
 /backend/db.php
 /config.php
+
+.env
+/vendor/
+.DS_Store
