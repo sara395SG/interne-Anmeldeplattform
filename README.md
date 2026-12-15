@@ -14,6 +14,7 @@ Diese README beschreibt, wie man die Anwendung auf dem eigenen Computer für die
 4. [Datenbank lokal einrichten](#4-datenbank-lokal-einrichten)
 5. [Bibliotheken (Composer)](#5-bibliotheken-composer)
 6. [Automatisierte Tests](#6-automatisierte-tests)
+7. [Tägliche Ausführung auf dem Server](#7-tägliche-ausführung-auf-dem-server)
 
 ## Voraussetzungen
 
@@ -28,7 +29,7 @@ Diese README beschreibt, wie man die Anwendung auf dem eigenen Computer für die
 3. Das Repository `interne-Anmeldeplattform` auswählen.
 4. Als lokalen Speicherort den Ordner `C:\xampp\htdocs\TPSE_Webanwendung\interne-Anmeldeplattform` festlegen
    (macOS: `/Applications/XAMPP/xamppfiles/htdocs/TPSE_Webanwendung/interne-Anmeldeplattform`).
-6. Auf **Clone** klicken.
+5. Auf **Clone** klicken.
 
 ## 2. Anwendung starten
 
@@ -76,8 +77,8 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 2. Prüfen, dass oben `base: main` ← `compare: [eigene Branch]` steht.
 3. Einen Titel eingeben und ggf. Beschreibung.
 4. Auf **Create pull request** klicken.
-6. Warten, bis unten die Tests durchgelaufen sind (✓ grün oder ✗ rot). Bei ✗ den Fehler beheben, committen und erneut pushen.
-7. Rechts bei **Reviewers** den Teammitglied auswählen, der dein Code reviewen soll, und ihm Bescheid geben.
+5. Warten, bis unten die Tests durchgelaufen sind (✓ grün oder ✗ rot). Bei ✗ den Fehler beheben, committen und erneut pushen.
+6. Rechts bei **Reviewers** den Teammitglied auswählen, der dein Code reviewen soll, und ihm Bescheid geben.
 
 ### Review und Merge (Reviewer)
 
@@ -174,7 +175,7 @@ FLUSH PRIVILEGES;
 Die Zugangsdaten stehen in einer lokalen Konfigurationsdatei, die nicht ins Repository gehört:
 
 1. `config.example.php` nach `config.php` kopieren.
-2. Host (`localhost`), Datenbankname (`interne_anmeldeplattform`), Benutzer (den Benutzer aus Schritt 4, lokal auch `root`) und Passwort(lokal meist leer) eintragen.
+2. Host (`localhost`), Datenbankname (`interne_anmeldeplattform`), Benutzer (den Benutzer aus Schritt 4, lokal auch `root`) und Passwort (lokal meist leer) eintragen.
 
 `config.php` steht in der `.gitignore`. Zugangsdaten dürfen nie committet werden.
 
@@ -246,6 +247,6 @@ Nicht nötig, weil die Tests ohnehin bei jedem Push laufen. Lokal sieht man das 
 
 Die Datei `.github/workflows/automatisierte-tests.yml` legt fest, was GitHub bei jedem Push und Pull Request ausführt. Sie betrifft die Tests aller Teammitglieder, deshalb nur nach Absprache ändern.
 
-## 6. Tägliche Ausführung auf dem Server
+## 7. Tägliche Ausführung auf dem Server
 
 Auf dem Server startet cron die Datei `backend/cron/taeglich.php` einmal täglich automatisch. Wie man das einrichtet und prüft, steht in [docs/deployment.md](docs/deployment.md) im Abschnitt [„Tägliche Ausführung (Cron-Job)“](docs/deployment.md#tägliche-ausführung-cron-job). Lokal (XAMPP) ist dafür nichts einzurichten.
