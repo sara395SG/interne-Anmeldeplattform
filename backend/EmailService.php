@@ -18,7 +18,7 @@ class EmailService
             $mail->Username = $_ENV['MAIL_USERNAME'] ?? '';
             $mail->Password = $_ENV['MAIL_PASSWORD'] ?? '';
 
-            $mail->SMTPSecure = '';
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
             $mail->Port = (int) ($_ENV['MAIL_PORT'] ?? 465);
 
             $mail->CharSet = 'UTF-8';
