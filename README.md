@@ -133,23 +133,24 @@ CREATE DATABASE interne_anmeldeplattform CHARACTER SET utf8mb4 COLLATE utf8mb4_u
 3. Die Datei `database/database.sql` auswählen, als Zeichensatz `utf-8` einstellen und auf „Importieren" klicken.
 
 **Variante B: Kommandozeile**
+
+Den Client im Projektordner öffnen, damit der Pfad `database/database.sql` gefunden wird: in GitHub Desktop **Repository → Open in Command Prompt** (macOS: **Open in Terminal**). Dann den Client direkt mit der Datenbank starten:
+
 Für Windows:
-```bash
-C:\xampp\mysql\bin\mysql.exe -u root -p
+```
+C:\xampp\mysql\bin\mysql.exe -u root -p interne_anmeldeplattform
 ```
 Für macOS:
 ```
-/Applications/XAMPP/xamppfiles/bin/mysql -u root -p
+/Applications/XAMPP/xamppfiles/bin/mysql -u root -p interne_anmeldeplattform
 ```
-Danach `ENTER` drücken, wenn wir lokal kein Passwort wollen.
-
-Im geöffneten Client (der Pfad ist relativ zum aktuellen Verzeichnis):
+Bei der Passwortabfrage `ENTER` drücken, wenn `root` lokal kein Passwort hat. Dann im Prompt:
 
 ```sql
 source database/database.sql;
 ```
 
-Unter XAMPP liegt der Client unter `C:\xampp\mysql\bin\mysql.exe`. Die Redirect-Schreibweise `mysql ... < datei.sql` funktioniert in der Windows PowerShell nicht, deshalb hier `source`.
+Die Redirect-Schreibweise `mysql ... < datei.sql` funktioniert in der Windows PowerShell nicht, deshalb hier `source`.
 
 ### 3. Prüfen
 
