@@ -76,14 +76,14 @@ abstract class DatenbankTestCase extends TestCase
             throw new RuntimeException("SQL-Datei nicht gefunden: $datei");
         }
 
-        // Alle SQL-Anweisungen aus der Datei ausführen.
-        $ergebnis = $this->pdo->query($sql);
+        // SQL-Datei in einzelne Anweisungen aufteilen.
+        $anweisungen = array_filter(
+            array_map('trim', explode(';', $sql))
+        );
 
-        // Weitere Ergebnisse der SQL-Datei abarbeiten.
-        while ($ergebnis->nextRowset()) {
-            // Keine weitere Aktion nötig.
+        // Jede SQL-Anweisung einzeln ausführen.
+        foreach ($anweisungen as $anweisung) {
+            $this->pdo->exec($anweisung);
         }
-
-        $ergebnis->closeCursor();
     }
 }
