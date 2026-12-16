@@ -75,6 +75,13 @@ abstract class DatenbankTestCase extends TestCase
         if ($sql === false) {
             throw new RuntimeException("SQL-Datei nicht gefunden: $datei");
         }
+        
+        // Schutz: database.sql darf nicht in eine andere Datenbank wechseln.
+        if (preg_match('/^\s*(USE|CREATE\s+(DATABASE|SCHEMA))\b/im', $sql)) {
+            throw new RuntimeException(
+                "database.sql darf kein USE oder CREATE DATABASE enthalten: $datei"
+            );
+        }
 
         // Native Prepared Statements erlauben nur eine Anweisung pro Aufruf.
         // Für die SQL-Datei daher vorübergehend emulierte Prepares verwenden.
