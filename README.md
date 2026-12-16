@@ -47,14 +47,14 @@ Diese README beschreibt, wie man die Anwendung auf dem eigenen Computer für die
 ## 2. Anwendung starten
 
 1. XAMPP Control Panel öffnen.
-2. Bei **Apache** auf **Start** klicken.
+2. Bei **Apache** und bei **MySQL** jeweils auf **Start** klicken.
 3. Visual Studio Code öffnen.
 4. Den Projektordner `interne-Anmeldeplattform` öffnen.
 5. Im Browser folgende Adresse aufrufen:
 
    `http://localhost/TPSE_Webanwendung/interne-Anmeldeplattform/`
 
-Die Anwendung wird über den lokalen Apache-Webserver ausgeführt.
+Die Anwendung wird über den lokalen Apache-Webserver ausgeführt, die Daten liegen in der lokalen MySQL/MariaDB-Datenbank. Beim ersten Start muss die Datenbank zuerst eingerichtet werden (siehe Abschnitt [Datenbank lokal einrichten](#4-datenbank-lokal-einrichten)).
 
 ## 3. Änderungen übernehmen
 
@@ -100,6 +100,8 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 3. Wenn alles passt und die Tests grün sind: **Review changes → Approve**.
 4. **Merge pull request** und **Confirm merge** anklicken.
 5. **Delete branch** anklicken.
+6. Auf dem GitHub-Projektboard den Status des Issues auf **Done** setzen.
+7. In der Excel-Datei **Zeitmanagement** (liegt im Team Drive) im Blatt **Issues** eintragen, in welcher Iteration das Issue abgeschlossen wurde.
 
 ### Wenn sich `main` in der Zwischenzeit geändert hat
 
