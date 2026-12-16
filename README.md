@@ -14,7 +14,7 @@ Diese README beschreibt, wie man die Anwendung auf dem eigenen Computer für die
 4. [Datenbank lokal einrichten](#4-datenbank-lokal-einrichten)
 5. [Bibliotheken (Composer)](#5-bibliotheken-composer)
 6. [Automatisierte Tests](#6-automatisierte-tests)
-7. [Tägliche Ausführung auf dem Server](#7.-tägliche-ausführung-auf-dem-server)
+7. [Tägliche Ausführung auf dem Server](#7-tägliche-ausführung-auf-dem-server)
 
 ## Voraussetzungen
 
