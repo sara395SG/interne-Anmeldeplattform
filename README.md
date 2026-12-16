@@ -246,6 +246,44 @@ Nicht nötig, weil die Tests ohnehin bei jedem Push laufen. Lokal sieht man das 
 
 Die Datei `.github/workflows/automatisierte-tests.yml` legt fest, was GitHub bei jedem Push und Pull Request ausführt. Sie betrifft die Tests aller Teammitglieder, deshalb nur nach Absprache ändern.
 
-## 6. Tägliche Ausführung auf dem Server
+### Testdatenbank
+
+Für die automatisierten Datenbanktests wird eine separate Datenbank verwendet. Sie darf nicht mit der Entwicklungsdatenbank oder der Datenbank auf der VM verwechselt werden.
+
+**1. Testdatenbank erstellen**
+
+Erstelle lokal eine leere Datenbank mit dem Namen `interne_anmeldeplattform_test`.
+
+Zum Beispiel über phpMyAdmin oder mit folgendem SQL-Befehl:
+
+```sql
+CREATE DATABASE interne_anmeldeplattform_test
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+Die Tabellen müssen nicht manuell angelegt werden. Das übernimmt die Klasse `DatenbankTestCase.php` automatisch vor jedem Test anhand der Datei `database/database.sql`.
+
+**2. Tests ausführen**
+
+Führe im Hauptverzeichnis des Projekts folgenden Befehl aus:
+
+```bash
+vendor/bin/phpunit tests
+```
+
+Die Tests verbinden sich mit der lokalen Testdatenbank. Falls keine entsprechenden Umgebungsvariablen gesetzt sind, werden standardmäßig folgende Zugangsdaten verwendet:
+
+- Host: `127.0.0.1`
+- Port: `3306`
+- Datenbank: `interne_anmeldeplattform_test`
+- Benutzer: `root`
+- Passwort: leer
+
+**3. Automatische Tests mit GitHub Actions**
+
+Bei jedem Push und Pull Request werden die Tests automatisch über GitHub Actions ausgeführt. Dafür wird eine separate MariaDB-Testdatenbank gestartet und anhand von `database/database.sql` eingerichtet.
+
+## 7. Tägliche Ausführung auf dem Server
 
 Auf dem Server startet cron die Datei `backend/cron/taeglich.php` einmal täglich automatisch. Wie man das einrichtet und prüft, steht in [docs/deployment.md](docs/deployment.md) im Abschnitt [„Tägliche Ausführung (Cron-Job)“](docs/deployment.md#tägliche-ausführung-cron-job). Lokal (XAMPP) ist dafür nichts einzurichten.
