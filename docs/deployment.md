@@ -11,11 +11,14 @@ Zugangsdaten stehen nicht im öffentlichen Repository und werden vom Auftraggebe
 - Installationsordner: `/var/www/html/anmeldeplattform`
 - Adresse im Browser: `http://VM-IP/anmeldeplattform/`
 - Die VM ist nur aus dem Institutsnetz bzw. per VPN erreichbar. Aus dem übrigen TU-Netz (z. B. eduroam) und aus dem Internet ist sie nicht erreichbar.
+- Datenbank: MariaDB 10.11, Datenbank `interne_anmeldeplattform`, Benutzer `anmeldeplattform@localhost`
 - Tägliche Ausführung: cron startet `backend/cron/taeglich.php` jeden Tag um 06:30 Uhr als Benutzer `www-data` (siehe [„Tägliche Ausführung (Cron-Job)“](#tägliche-ausführung-cron-job))
 
 ## Inhalt
 - [Verbindung zur VM](#verbindung-zur-vm)
 - [Ersteinrichtung](#ersteinrichtung)
+- [Datenbank einrichten](#datenbank-einrichten)
+- [Manuell auf die Datenbank zugreifen](#manuell-auf-die-datenbank-zugreifen)
 - [Update der Anwendung](#update-der-anwendung)
   - [Bibliotheken (Composer)](#bibliotheken-composer)
 - [Tägliche Ausführung (Cron-Job)](#tägliche-ausführung-cron-job)
@@ -49,11 +52,11 @@ Für die Anwendung im Browser ist keine SSH-Verbindung nötig. Es reicht, im Ins
 
 ## Ersteinrichtung
 
-Nur nötig, wenn die Anwendung auf einer VM installiert wird, auf der sie noch nicht läuft. Auf der aktuellen Instituts-VM ist das bereits erledigt; dort reicht „Update der Anwendung“.
+Nur nötig, wenn die Anwendung auf einer VM installiert wird, auf der sie noch nicht läuft. Auf der aktuellen Instituts-VM ist das bereits erledigt, dort reicht [„Update der Anwendung“](#update-der-anwendung).
 
-1. Mit der VM verbinden (siehe oben).
+1. Mit der VM verbinden (siehe [„Verbindung zur VM“](#verbindung-zur-vm)).
 
-2. System aktualisieren wie unter „System aktualisieren“ beschrieben. Grund: Sicherheitsupdates, und neue Pakete lassen sich auf einem aktuellen System problemlos installieren.
+2. System aktualisieren wie unter [„System aktualisieren“](#system-aktualisieren) beschrieben. Grund: Sicherheitsupdates, und neue Pakete lassen sich auf einem aktuellen System problemlos installieren.
 
 3. Benötigte Software installieren:
    ```
@@ -74,16 +77,98 @@ Nur nötig, wenn die Anwendung auf einer VM installiert wird, auf der sie noch n
    ```
    sudo git clone https://github.com/sara395SG/interne-Anmeldeplattform.git /var/www/html/anmeldeplattform
    ```
+6. Datenbank einrichten, wie unter [„Datenbank einrichten“](#datenbank-einrichten) beschrieben.
+7. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
+8. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job) - Einrichtung“](#einrichtung) beschrieben.
 
-6. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
+## Datenbank einrichten
 
-7. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job) - Einrichtung“](#einrichtung) beschrieben.
+Nur bei der Ersteinrichtung nötig.
+
+1. Datenbankserver und PHP-Erweiterungen installieren:
+   ```
+   sudo apt install mariadb-server php-mysql php-mbstring
+   ```
+   ```
+   sudo systemctl restart apache2
+   ```
+   - `mariadb-server`: Datenbankserver. Startet automatisch mit der VM.
+   - `php-mysql`: enthält `pdo_mysql`, damit PHP mit der Datenbank kommunizieren kann.
+   - `php-mbstring`: wird für Texte mit Umlauten benötigt.
+   - Apache lädt PHP-Erweiterungen nur beim Start, deshalb der Neustart.
+
+2. Datenbank und Datenbankbenutzer anlegen. Mit `sudo mariadb` meldet man sich als Administrator (root) an, dafür ist kein Datenbank-Passwort nötig:
+   ```
+   sudo mariadb
+   ```
+   ```sql
+   CREATE DATABASE interne_anmeldeplattform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+   ```
+   CREATE USER 'anmeldeplattform'@'localhost' IDENTIFIED BY 'PASSWORT';
+   ```
+   ```
+   GRANT SELECT, INSERT, UPDATE, DELETE ON interne_anmeldeplattform.* TO 'anmeldeplattform'@'localhost';
+   ```
+   ```
+   EXIT;
+   ```
+   - `PASSWORT` durch ein sicheres Passwort ersetzen. Es steht danach nur in `config.php` auf der VM (siehe Schritt 4) und darf nie ins Repository.
+   - `@localhost`: Der Benutzer kann sich nur von der VM selbst aus anmelden. Die Anwendung läuft auf derselben VM, deshalb reicht das. Selbst mit dem Passwort kann sich niemand von einem anderen Rechner aus anmelden.
+   - Der Benutzer darf nur Daten lesen, einfügen, ändern und löschen, aber keine Tabellen anlegen oder löschen. So kann auch ein Fehler in der Anwendung die Tabellen nicht zerstören.
+
+3. Tabellen anlegen:
+   ```
+   cd /var/www/html/anmeldeplattform
+   ```
+   ```
+   sudo mariadb interne_anmeldeplattform < database/database.sql
+   ```
+   Prüfen:
+   ```
+   sudo mariadb interne_anmeldeplattform -e "SHOW TABLES;"
+   ```
+   Es müssen fünf Tabellen angezeigt werden: `ag`, `benutzer`, `betreuer`, `semester`, `versendete_mail`.
+
+4. Konfigurationsdatei anlegen und die Zugangsdaten eintragen:
+   ```
+   sudo cp config.example.php config.php
+   ```
+   ```
+   sudo nano config.php
+   ```
+   Als Benutzer `anmeldeplattform` und als Passwort das Passwort aus Schritt 2 eintragen. Speichern mit Strg+O und Enter, beenden mit Strg+X.
+
+   Danach die Leserechte einschränken:
+   ```
+   sudo chown root:www-data config.php
+   ```
+   ```
+   sudo chmod 640 config.php
+   ```
+   So können nur root und Apache (`www-data`) die Datei lesen, andere Benutzer der VM nicht. `config.php` steht in der `.gitignore` und wird von `git pull` nicht verändert.
+
+## Manuell auf die Datenbank zugreifen
+
+Als Administrator (kein Datenbank-Passwort nötig):
+```
+sudo mariadb interne_anmeldeplattform
+```
+Oder als Benutzer der Anwendung (mit den Rechten, die auch die Anwendung hat):
+```
+mariadb -u anmeldeplattform -p interne_anmeldeplattform
+```
+Das Passwort steht in `config.php`:
+```
+sudo cat /var/www/html/anmeldeplattform/config.php
+```
+Beenden mit `EXIT;`.
 
 ## Update der Anwendung
 
 So wird die (bereits eingerichtete) VM auf den aktuellen Stand des `main`-Branches gebracht:
 
-1. Mit der VM verbinden (siehe oben).
+1. Mit der VM verbinden (siehe [„Verbindung zur VM“](#verbindung-zur-vm)).
 
 2. In den Installationsordner wechseln und die neue Version von GitHub holen:
    ```
@@ -108,12 +193,14 @@ So wird die (bereits eingerichtete) VM auf den aktuellen Stand des `main`-Branch
 
 5. Verbindung beenden mit `exit`.
 
-Extra: Will man die VM in einer Branch stellen, die nicht die `main` Branch ist (um diese Branch zu testen), folgende Promts im Terminal ausführen. Danach die VM immer wieder in die `main` Branch stellen.
-
+Extra: Um eine andere Branch auf der VM zu testen, folgende Befehle im Installationsordner ausführen (`BRANCH-NAME` durch den Namen der Branch ersetzen):
 ```
-cd /var/www/html/anmeldeplattform
+sudo git switch BRANCH-NAME
 ```
-Hier statt `main` den Namen der Branch schreiben:
+```
+sudo git pull
+```
+Danach die VM immer wieder auf `main` zurückstellen:
 ```
 sudo git switch main
 ```
@@ -247,6 +334,10 @@ Bei der Ersteinrichtung und danach ab und zu (z. B. einmal im Monat), damit die 
 ## Hinweise für die Entwicklung
 
 - Keine Passwörter oder Zugangsdaten ins Repository einchecken, da es öffentlich ist.
-- Alles im Installationsordner ist über den Browser abrufbar. Dateien mit Zugangsdaten oder echten Daten (z. B. eine Konfigurationsdatei mit dem Datenbank-Passwort) deshalb außerhalb von `/var/www/html` ablegen oder als `.php`-Datei, die nichts ausgibt.
+- Zugangsdaten stehen in `config.php`:
+  - Im Browser wird die Datei ausgeführt, nicht angezeigt. Deshalb darf sie nichts ausgeben (kein `echo`).
+  - Sie steht in der `.gitignore` und landet nicht im öffentlichen Repository.
+  - Weitere Zugangsdaten ebenfalls dort eintragen.
+- Dateien mit echten Daten (z. B. Datenbank-Sicherungen, CSV-Exporte) nicht im Installationsordner speichern, weil sie dort über den Browser abrufbar wären.
 - Pfade zu CSS-, JS- und anderen Dateien im Code relativ angeben (z. B. `frontend/css/style.css`, nicht `/frontend/css/style.css`), weil die Anwendung in einem Unterordner liegt.
 - Tägliche Aufgaben werden in `backend/cron/taeglich.php` unterhalb der Prüfung auf `PHP_SAPI` aufgerufen, nicht als eigener Cron-Job. Liegt eine Aufgabe in einer anderen Datei, enthält diese nur Funktionen, die `taeglich.php` aufruft, und keinen Code außerhalb von Funktionen.

@@ -28,6 +28,14 @@
         <p id="message"></p>
         <p><?php echo "PHP funktioniert! Version: " . phpversion(); ?></p>
 
+        <a href="datenbanktest.php">
+            <button type="button">Beliebige Tabelle füllen</button>
+        </a>
+        
+        <a href="login.php">
+            <button type="button">Login</button>
+        </a>
+
     </main>
 
     <script src="frontend/js/script.js"></script>
