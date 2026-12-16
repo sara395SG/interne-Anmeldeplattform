@@ -36,7 +36,7 @@ jobs:
     
     steps:
     - name: Code aus dem Repo holen
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       
     - name: PHP installieren
       uses: shivammathur/setup-php@v2
