@@ -76,14 +76,24 @@ abstract class DatenbankTestCase extends TestCase
             throw new RuntimeException("SQL-Datei nicht gefunden: $datei");
         }
 
-        // SQL-Datei in einzelne Anweisungen aufteilen.
-        $anweisungen = array_filter(
-            array_map('trim', explode(';', $sql))
-        );
+        // Native Prepared Statements erlauben nur eine Anweisung pro Aufruf.
+        // Für die SQL-Datei daher vorübergehend emulierte Prepares verwenden.
+        $this->pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
 
-        // Jede SQL-Anweisung einzeln ausführen.
-        foreach ($anweisungen as $anweisung) {
-            $this->pdo->exec($anweisung);
+        try {
+            // Alle SQL-Anweisungen aus der Datei ausführen.
+            $ergebnis = $this->pdo->query($sql);
+
+            // Alle Ergebnisse abarbeiten. Fehler in späteren Anweisungen
+            // werden erst hier als Exception gemeldet.
+            while ($ergebnis->nextRowset()) {
+                // Keine weitere Aktion nötig.
+            }
+
+            $ergebnis->closeCursor();
+        } finally {
+            // Für die Tests wieder echte Prepared Statements verwenden.
+            $this->pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
         }
     }
 }
