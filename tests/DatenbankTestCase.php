@@ -1,4 +1,3 @@
-
 <?php
 
 use PHPUnit\Framework\TestCase;
@@ -19,10 +18,10 @@ abstract class DatenbankTestCase extends TestCase
         $user = getenv('TEST_DB_USER') ?: 'root';
         $password = getenv('TEST_DB_PASSWORD') ?: '';
 
-        // Schutz: Nur Datenbanken mit dem Suffix _test zulassen.
+        // Schutz: Nur Datenbanken mit dem Suffix test zulassen.
         if (!str_ends_with($name, 'test')) {
             throw new RuntimeException(
-                "Der Name der Testdatenbank muss auf _test enden: $name"
+                "Der Name der Testdatenbank muss auf test enden: $name"
             );
         }
 
@@ -34,7 +33,57 @@ abstract class DatenbankTestCase extends TestCase
             [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::MYSQL_ATTR_MULTI_STATEMENTS => true,
             ]
         );
+
+        // Datenbank vor jedem Test neu aufbauen.
+        $this->datenbankZuruecksetzen();
+    }
+
+    private function datenbankZuruecksetzen(): void
+    {
+        // Vorhandene Tabellen ermitteln.
+        $tabellen = $this->pdo
+            ->query('SHOW TABLES')
+            ->fetchAll(PDO::FETCH_COLUMN);
+
+        // Fremdschlüsselprüfungen vorübergehend deaktivieren.
+        $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+
+        try {
+            // Alle vorhandenen Tabellen löschen.
+            foreach ($tabellen as $tabelle) {
+                $tabelle = str_replace('`', '``', $tabelle);
+                $this->pdo->exec("DROP TABLE `$tabelle`");
+            }
+        } finally {
+            // Fremdschlüsselprüfungen wieder aktivieren.
+            $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+        }
+
+        // Tabellen anhand des offiziellen Datenbankschemas neu erstellen.
+        $datei = __DIR__ . '/../database/database.sql';
+        $this->sqlDateiAusfuehren($datei);
+    }
+
+    private function sqlDateiAusfuehren(string $datei): void
+    {
+        // Inhalt der SQL-Datei lesen.
+        $sql = file_get_contents($datei);
+
+        if ($sql === false) {
+            throw new RuntimeException("SQL-Datei nicht gefunden: $datei");
+        }
+
+        // Alle SQL-Anweisungen aus der Datei ausführen.
+        $ergebnis = $this->pdo->query($sql);
+
+        // Weitere Ergebnisse der SQL-Datei abarbeiten.
+        while ($ergebnis->nextRowset()) {
+            // Keine weitere Aktion nötig.
+        }
+
+        $ergebnis->closeCursor();
     }
 }
