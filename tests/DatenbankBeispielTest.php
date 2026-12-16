@@ -1,0 +1,43 @@
+<?php
+
+
+require_once DIR . '/DatenbankTestCase.php';
+
+class DatenbankBeispielTest extends DatenbankTestCase
+{
+  public function testEintragSchreibenUndLesen(): void
+  {
+    // Einen Datensatz in die Tabelle ag einfügen.
+    $stmt = $this->pdo->prepare(
+      'INSERT INTO ag (id, name) VALUES (:id, :name)'
+    );
+
+    $stmt->execute([
+      'id' => 999,
+      'name' => 'AG Test',
+    ]);
+
+    // Den eingefügten Datensatz wieder auslesen.
+    $stmt = $this->pdo->prepare(
+      'SELECT name FROM ag WHERE id = :id'
+    );
+
+    $stmt->execute(['id' => 999]);
+
+    $name = $stmt->fetchColumn();
+
+    // Prüfen, ob der gelesene Name dem eingefügten Namen entspricht.
+    $this->assertSame('AG Test', $name);
+  }
+
+  public function testDatenbankIstZuBeginnLeer(): void
+  {
+    // Anzahl der Datensätze in der Tabelle ag ermitteln.
+    $anzahl = $this->pdo
+      ->query('SELECT COUNT(*) FROM ag')
+      ->fetchColumn();
+
+    // Prüfen, ob die Tabelle keine Datensätze enthält.
+    $this->assertSame(0, (int) $anzahl);
+  }
+}
