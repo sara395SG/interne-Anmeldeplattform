@@ -1,7 +1,7 @@
 <?php
 
 
-require_once DIR . '/DatenbankTestCase.php';
+require_once __DIR__ . '/DatenbankTestCase.php';
 
 class DatenbankBeispielTest extends DatenbankTestCase
 {
