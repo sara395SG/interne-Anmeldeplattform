@@ -11,7 +11,7 @@ require_once __DIR__ . '/../backend/EmailService.php';
 $emailService = new EmailService();
 
 // Replace with your own institutional email address
-$recipient = 'sprakt3@ikp.tu-darmstadt.de';
+$recipient = '';
 
 if ($emailService->sendTestEmail($recipient)) {
     echo "Test email sent successfully!";
