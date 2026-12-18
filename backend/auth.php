@@ -1,9 +1,14 @@
 
 <?php
 
-// Include the database connection file.
-// This file creates the PDO connection used to communicate with the database.
-require_once "db.php";
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
+$dotenv->safeLoad();
+
+
+require_once "db.example.php";
 
 // Start a new session or resume an existing one.
 // Sessions allow us to store information about the currently logged-in user.
@@ -118,4 +123,3 @@ function requireRole($role) {
         exit;
     }
 }
-
