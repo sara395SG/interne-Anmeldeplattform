@@ -7,7 +7,7 @@ $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
 $dotenv->safeLoad();
 
 
-require_once "db.php";
+require_once "db.example.php";
 
 session_start();
 
