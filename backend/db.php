@@ -1,17 +1,22 @@
-
 <?php
 
-$host = "localhost";
-$dbname = "YOUR_DATABASE_NAME";
-$username = "YOUR_USERNAME";
-$password = "YOUR_PASSWORD";
-$port = 8889;
+$config = require __DIR__ . '/../config.php';
 
-$dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
+$dsn = "mysql:host={$config['db_host']};dbname={$config['db_name']};charset=utf8mb4";
+
+$options = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_EMULATE_PREPARES => false,
+];
 
 try {
-    $pdo = new PDO($dsn, $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = new PDO(
+        $dsn,
+        $config['db_user'],
+        $config['db_password'],
+        $options
+    );
 } catch (PDOException $e) {
-    die("Database connection failed.");
+    error_log($e->getMessage());
+    exit('Die Datenbankverbindung konnte nicht hergestellt werden.');
 }
