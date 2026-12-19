@@ -1,4 +1,3 @@
-
 <?php
 
 // Include the authentication file.
@@ -124,14 +123,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php if ($error): ?>
             <p class="error"><?php echo htmlspecialchars($error); ?></p>
         <?php endif; ?>
-
-        <a href="datenbanktest.php">
-            <button type="button">Beliebige Tabelle füllen</button>
-        </a>
-        
-        <a href="login.php">
-            <button type="button">Login</button>
-        </a>
 
     </main>
 
