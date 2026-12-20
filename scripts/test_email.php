@@ -9,7 +9,7 @@
  *   php scripts/test_email.php name@example.org
  *
  * Auf der VM:
- *   sudo -u www-data php scripts/test_email.php EMPFAENGER
+ *   php scripts/test_email.php EMPFAENGER
  *
  * EMPFAENGER ist die Adresse, an die die Test-E-Mail geht.
  * Mailserver, Zugangsdaten und Absender müssen in config.php stehen
