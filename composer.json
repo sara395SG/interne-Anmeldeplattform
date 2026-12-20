@@ -3,7 +3,6 @@
         "phpunit/phpunit": "^11"
     },
     "require": {
-        "phpmailer/phpmailer": "^7.5",
-        "vlucas/phpdotenv": "^5.8"
+        "phpmailer/phpmailer": "^7.5"
     }
 }
