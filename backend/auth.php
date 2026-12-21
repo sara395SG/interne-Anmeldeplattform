@@ -1,6 +1,5 @@
 <?php
 
-
 // Include the database connection file.
 // This file creates the PDO connection used to communicate with the database.
 require_once "db.php";
