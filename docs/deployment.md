@@ -18,7 +18,7 @@ Zugangsdaten stehen nicht im öffentlichen Repository und werden vom Auftraggebe
 - [Verbindung zur VM](#verbindung-zur-vm)
 - [Ersteinrichtung](#ersteinrichtung)
 - [Datenbank einrichten](#datenbank-einrichten)
-- E-Mail-Versand einrichten(#emailversand)
+- E-Mail-Versand einrichten
 - [Manuell auf die Datenbank zugreifen](#manuell-auf-die-datenbank-zugreifen)
 - [Update der Anwendung](#update-der-anwendung)
   - [Bibliotheken (Composer)](#bibliotheken-composer)
