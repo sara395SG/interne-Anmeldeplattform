@@ -561,7 +561,7 @@ Eine AG "AG Quantenoptik" meldet zwei Personen fuer das Sommersemester 2027.
 ## 12. Schema aendern
 
 * Das Schema wird nur fuer **neue** Installationen ausgefuehrt (`scripts/install.php` bricht bei nicht leerer Datenbank ab).
-* Fuer eine **laufende** Installation entsteht eine eigene SQL-Datei mit `ALTER TABLE` in `database/migrationen/`, und `docs/deployment_vm.md` nennt sie beim Update.
+* Fuer eine **laufende** Installation entsteht eine eigene SQL-Datei mit `ALTER TABLE` in `database/migrationen/`, und [`docs/deployment.md`](deployment.md) nennt sie beim Update.
 * Nach jeder Aenderung: dieses Dokument, das Diagramm in Abschnitt 2 und `datenbankschema.md` anpassen und die Tests laufen lassen.
 
 ### Aenderungshistorie
