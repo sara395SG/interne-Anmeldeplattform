@@ -78,9 +78,15 @@ Nur nötig, wenn die Anwendung auf einer VM installiert wird, auf der sie noch n
    ```
    sudo git clone https://github.com/sara395SG/interne-Anmeldeplattform.git /var/www/html/anmeldeplattform
    ```
-6. Datenbank einrichten, wie unter [„Datenbank einrichten“](#datenbank-einrichten) beschrieben.
-7. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
-8. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job) - Einrichtung“](#einrichtung) beschrieben.
+6.Composer und die Bibliotheken installieren (siehe „Bibliotheken (Composer)“):
+
+sudo apt install composer
+cd /var/www/html/anmeldeplattform
+sudo composer install --no-dev
+
+7. Datenbank einrichten, wie unter [„Datenbank einrichten“](#datenbank-einrichten) beschrieben.
+8. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
+9. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job) - Einrichtung“](#einrichtung) beschrieben.
 
 ## Datenbank einrichten
 
