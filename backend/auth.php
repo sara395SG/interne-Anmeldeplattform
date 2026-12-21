@@ -1,4 +1,3 @@
-
 <?php
 
 // Include the database connection file.
@@ -20,7 +19,7 @@ function loginUser($email, $password) {
 
     // SQL query to find a user with the email address entered.
     // The :email placeholder helps prevent SQL injection.
-    $sql = "SELECT * FROM users WHERE email = :email";
+    $sql = "SELECT * FROM benutzer WHERE email = :email";
 
     // Prepare the SQL statement before executing it.
     $stmt = $pdo->prepare($sql);
@@ -43,7 +42,7 @@ function loginUser($email, $password) {
     // Verify the entered password against the hashed password
     // stored in the database.
     // If the password is incorrect, return "password".
-    if (!password_verify($password, $user['password'])) {
+    if (!password_verify($password, $user['passwort_hash'])) {
         return "password";
     }
 
@@ -53,14 +52,14 @@ function loginUser($email, $password) {
 
     // Store the user's ID in the session.
     // This allows the application to recognize the logged-in user.
-    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['user_id'] = $user['benutzer_id'];
 
     // Store the user's email address in the session.
     $_SESSION['email'] = $user['email'];
 
     // Store the user's role in the session.
     // This information is used to control access to certain pages.
-    $_SESSION['role'] = $user['role'];
+    $_SESSION['role'] = $user['rolle'];
 
     // Return true to indicate that the login was successful.
     return true;
