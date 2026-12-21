@@ -552,20 +552,11 @@ Eine AG "AG Quantenoptik" meldet zwei Personen fuer das Sommersemester 2027.
 
 * **Personenbezogene Daten** sind ausschliesslich **Name** und **E-Mail-Adresse** (in `benutzer` und `betreuer`) sowie die Abwesenheitszeitraeume.
 * **Passwoerter** liegen nur als Hash (`password_hash`) in `benutzer.passwort_hash`. Das Klartext-Passwort wird nie gespeichert und nie protokolliert.
-* **Mailtexte** werden nicht gespeichert, und Fehlermeldungen werden vor dem Speichern von Passwoertern bereinigt.
 * **Loeschfrist:** Betreuer:innen-Daten verschwinden automatisch drei Semester nach dem Semester, zu dem sie gehoeren (Abschnitt 7).
-* **Zugriff:** Der Webserver sperrt `database/`, `backend/`, `config/`, `scripts/`, `storage/` und `tests/` per `.htaccess`. Das Schema ist von aussen nicht abrufbar.
 
 ---
 
 ## 12. Schema aendern
 
-* Das Schema wird nur fuer **neue** Installationen ausgefuehrt (`scripts/install.php` bricht bei nicht leerer Datenbank ab).
-* Fuer eine **laufende** Installation entsteht eine eigene SQL-Datei mit `ALTER TABLE` in `database/migrationen/`, und [`docs/deployment.md`](deployment.md) nennt sie beim Update.
+* Das Schema wird nur für **neue** Installationen ausgefuehrt.
 * Nach jeder Aenderung: dieses Dokument, das Diagramm in Abschnitt 2 und `datenbankschema.md` anpassen und die Tests laufen lassen.
-
-### Aenderungshistorie
-
-| Datum | Aenderung | Migration |
-|---|---|---|
-| 2026-12 | Tabelle `konto` heisst jetzt `benutzer` (Spalten und Schluessel entsprechend); neuer `CHECK chk_benutzer_rolle_ag` (Koordinator hat keine AG); `fk_benutzer_ag` ohne `ON UPDATE CASCADE`, weil MySQL sonst den `CHECK` verbietet | [`2026-12_benutzer_und_check_rolle_ag.sql`](../database/migrationen/2026-12_benutzer_und_check_rolle_ag.sql) |
