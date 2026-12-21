@@ -128,7 +128,7 @@ Nur bei der Ersteinrichtung nötig.
    ```
    sudo mariadb interne_anmeldeplattform -e "SHOW TABLES;"
    ```
-   Es müssen fünf Tabellen angezeigt werden: `ag`, `benutzer`, `betreuer`, `semester`, `versendete_mail`.
+   Es müssen fünf Tabellen angezeigt werden: `abwesenheit`, `ag`, `ag_angabe_je_semester`, `benutzer`, `betreuer`, `cron_status`, `mail_protokoll`, `semester`, `standardeinstellungen`.
 
 4. Konfigurationsdatei anlegen und die Zugangsdaten eintragen:
    ```
