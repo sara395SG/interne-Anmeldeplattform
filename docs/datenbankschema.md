@@ -559,4 +559,4 @@ Eine AG "AG Quantenoptik" meldet zwei Personen fuer das Sommersemester 2027.
 ## 12. Schema aendern
 
 * Das Schema wird nur für **neue** Installationen ausgefuehrt.
-* Nach jeder Aenderung: dieses Dokument, das Diagramm in Abschnitt 2 und `datenbankschema.md` anpassen und die Tests laufen lassen.
+* Nach jeder Aenderung: die Dokumentation und `datenbankschema.md` (vor allem das Diagramm in Abschnitt 2) anpassen und die Tests laufen lassen.
