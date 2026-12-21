@@ -159,6 +159,27 @@ Nur bei der Ersteinrichtung nötig.
    - Das Skript zeigt das Passwort nur einmal an. In der Datenbank steht nur der Hash. Das Passwort sofort notieren und dem Koordinator geben.
    - Danach kann sich der Koordinator unter `http://VM-IP/anmeldeplattform/` anmelden.
 
+E-Mail-Versand einrichten
+Nur bei der Ersteinrichtung nötig und wenn sich das Mailkonto ändert.
+
+Die Anwendung verschickt E-Mails (z. B. Aufforderungen und Erinnerungen) über den Mailserver des Instituts. Die Zugangsdaten stehen in config.php (angelegt unter „Datenbank einrichten“, Schritt 4).
+
+1. Die Mail-Felder in config.php ausfüllen:
+   cd /var/www/html/anmeldeplattform
+   sudo nano config.php
+   
+   Was in jedes Feld gehört, steht als Kommentar in config.example.php. Speichern mit Strg+O und Enter, beenden mit Strg+X.
+
+Welches Konto endgültig verwendet wird (z. B. eine NoReply-Adresse des Instituts), ist noch nicht festgelegt. Bis dahin tragen wir zum Testen unser eigenes Konto ein.
+
+2. Test-E-Mail verschicken:
+sudo -u www-data php scripts/test_email.php EMPFAENGER
+sudo php scripts/test_email.php EMPFAENGER
+
+EMPFAENGER durch die eigene E-Mail-Adresse ersetzen.
+sudo -u www-data führt das Skript als Apache-Benutzer aus, so wie später die Anwendung und der Cron-Job. So prüft man gleichzeitig, ob www-data die Datei config.php lesen darf.
+Bei Test-E-Mail erfolgreich gesendet. hat der Mailserver die Mail angenommen. Danach prüfen, ob sie angekommen ist (ggf. im Spam-Ordner).
+
 ## Manuell auf die Datenbank zugreifen
 
 Als Administrator (kein Datenbank-Passwort nötig):
