@@ -195,6 +195,25 @@ Die Zugangsdaten stehen in einer lokalen Konfigurationsdatei, die nicht ins Repo
 
 `config.php` steht in der `.gitignore`. Zugangsdaten dürfen nie committet werden.
 
+### 6. Koordinatoren-Accounts anlegen
+
+Für jeden Koordinator einmal das Skript `scripts/koordinator-anlegen.php` ausführen. Dafür muss die Datenbank laufen (bei XAMPP „MySQL" gestartet) und `config.php` eingerichtet sein (Schritt 5). Lokal nur fiktive Namen und E-Mail-Adressen verwenden.
+
+Den Projektordner im Terminal öffnen: in GitHub Desktop **Repository → Open in Command Prompt** (macOS: **Open in Terminal**). Dann:
+
+Für Windows:
+```
+C:\xampp\php\php.exe scripts/koordinator-anlegen.php "Vorname Nachname" name@example.org
+```
+Für macOS:
+```
+/Applications/XAMPP/xamppfiles/bin/php scripts/koordinator-anlegen.php "Vorname Nachname" name@example.org
+```
+
+Das Skript erzeugt ein zufälliges Passwort und zeigt es einmal an. In der Datenbank steht nur der Hash, deshalb lässt sich das Passwort später nicht mehr anzeigen. Danach kann sich der Koordinator auf der Startseite der Anwendung anmelden und landet auf der Startseite für Koordinatoren.
+
+Existiert die E-Mail-Adresse schon, wird kein Account angelegt und eine Fehlermeldung erscheint.
+
 ### Datenbank zurücksetzen
 
 Das Skript legt nur Tabellen an und löscht nichts. Ein zweites Einspielen in dieselbe Datenbank bricht deshalb mit der Meldung ab, dass die Tabellen bereits existieren. Zum Zurücksetzen die Datenbank löschen und ab Schritt 1 neu anlegen:
