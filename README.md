@@ -192,7 +192,7 @@ Die Zugangsdaten stehen in einer lokalen Konfigurationsdatei, die nicht ins Repo
 
 1. `config.example.php` nach `config.php` kopieren.
 2. Host (`localhost`), Datenbankname (`interne_anmeldeplattform`), Benutzer (den Benutzer aus Schritt 4, lokal auch `root`) und Passwort (lokal meist leer) eintragen.
-3. 3.Für den E-Mail-Versand die Felder mail_host, mail_username, mail_password, mail_from, mail_port und mail_encryption ausfüllen. Was in jedes Feld gehört, steht als Kommentar in config.example.php. Das endgültige Mailkonto ist noch nicht festgelegt, zum Testen das eigene Konto eintragen.
+3. Für den E-Mail-Versand die Felder mail_host, mail_username, mail_password, mail_from, mail_port und mail_encryption ausfüllen. Was in jedes Feld gehört, steht als Kommentar in config.example.php. Das endgültige Mailkonto ist noch nicht festgelegt, zum Testen das eigene Konto eintragen.
 
 Prüfen, ob der Versand funktioniert. Vorher muss composer install ausgeführt worden sein (siehe Abschnitt Bibliotheken (Composer)). Im Projektordner:
 
