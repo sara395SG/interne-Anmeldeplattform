@@ -199,6 +199,7 @@ Prüfen, ob der Versand funktioniert. Vorher muss composer install ausgeführt w
 Für Windows:
 
 C:\xampp\php\php.exe scripts/test_email.php name@example.org
+
 Für macOS:
 
 /Applications/XAMPP/xamppfiles/bin/php scripts/test_email.php name@example.org
