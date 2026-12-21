@@ -104,7 +104,7 @@ function sendEmail(string $recipient, string $subject, string $body): bool
         $mail->Port = $port;
 
         // Nach 10 Sekunden aufgeben, damit Seiten nicht ewig hängen, wenn der Server nicht erreichbar ist.
-        $mail->Timeout = 10;
+        $mail->Timeout = 30;
         // Umlaute und Sonderzeichen korrekt übertragen.
         $mail->CharSet = 'UTF-8';
 
