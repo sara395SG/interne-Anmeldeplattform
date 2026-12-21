@@ -80,9 +80,15 @@ Nur nötig, wenn die Anwendung auf einer VM installiert wird, auf der sie noch n
    ```
 6.Composer und die Bibliotheken installieren (siehe „Bibliotheken (Composer)“):
 
+```
 sudo apt install composer
+```
+```
 cd /var/www/html/anmeldeplattform
+```
+```
 sudo composer install --no-dev
+```
 
 7. Datenbank einrichten, wie unter [„Datenbank einrichten“](#datenbank-einrichten) beschrieben.
 8. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
