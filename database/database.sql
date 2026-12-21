@@ -1,7 +1,7 @@
 -- =====================================================================
 -- schema.sql  -  Datenbankschema der internen Anmeldeplattform
 -- =====================================================================
--- Zielsystem : MySQL 8.0.16+ oder MariaDB 10.5+ (InnoDB, utf8mb4)
+-- Zielsystem : MySQL 8.0.16+ oder MariaDB 10.4+ (InnoDB, utf8mb4)
 -- Ausfuehren : einmalig auf einer LEEREN Datenbank 
 --              Die Datenbank selbst legt die Installation an, nicht diese Datei.
 --
