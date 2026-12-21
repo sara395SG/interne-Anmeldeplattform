@@ -42,7 +42,7 @@ Diese README beschreibt, wie man die Anwendung auf dem eigenen Computer für die
 3. Das Repository `interne-Anmeldeplattform` auswählen.
 4. Als lokalen Speicherort den Ordner `C:\xampp\htdocs\TPSE_Webanwendung\interne-Anmeldeplattform` festlegen
    (macOS: `/Applications/XAMPP/xamppfiles/htdocs/TPSE_Webanwendung/interne-Anmeldeplattform`).
-6. Auf **Clone** klicken.
+5. Auf **Clone** klicken.
 
 ## 2. Anwendung starten
 
@@ -90,8 +90,8 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 2. Prüfen, dass oben `base: main` ← `compare: [eigene Branch]` steht.
 3. Einen Titel eingeben und ggf. Beschreibung.
 4. Auf **Create pull request** klicken.
-6. Warten, bis unten die Tests durchgelaufen sind (✓ grün oder ✗ rot). Bei ✗ den Fehler beheben, committen und erneut pushen.
-7. Rechts bei **Reviewers** den Teammitglied auswählen, der dein Code reviewen soll, und ihm Bescheid geben.
+5. Warten, bis unten die Tests durchgelaufen sind (✓ grün oder ✗ rot). Bei ✗ den Fehler beheben, committen und erneut pushen.
+6. Rechts bei **Reviewers** den Teammitglied auswählen, der dein Code reviewen soll, und ihm Bescheid geben.
 
 ### Review und Merge (Reviewer)
 
@@ -113,7 +113,7 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 ## 4. Datenbank lokal einrichten
 ### Voraussetzungen
 
-- **Datenbankserver:** MariaDB ab 10.2.1 oder MySQL ab 8.0.16 (entwickelt und getestet mit MariaDB 10.11)
+- **Datenbankserver:** MariaDB 10.4+ oder MySQL ab 8.0.16 (entwickelt und getestet mit MariaDB 10.11)
 - **PHP:** 8.3 (getestet) mit den Erweiterungen `pdo_mysql` und `mbstring`
 - **Unter Windows** lässt sich beides z. B. mit [XAMPP](https://www.apachefriends.org/) installieren. Es enthält MariaDB, Apache, PHP und phpMyAdmin.
 
@@ -148,23 +148,24 @@ CREATE DATABASE interne_anmeldeplattform CHARACTER SET utf8mb4 COLLATE utf8mb4_u
 3. Die Datei `database/database.sql` auswählen, als Zeichensatz `utf-8` einstellen und auf „Importieren" klicken.
 
 **Variante B: Kommandozeile**
+
+Den Client im Projektordner öffnen, damit der Pfad `database/database.sql` gefunden wird: in GitHub Desktop **Repository → Open in Command Prompt** (macOS: **Open in Terminal**). Dann den Client direkt mit der Datenbank starten:
+
 Für Windows:
-```bash
-C:\xampp\mysql\bin\mysql.exe -u root -p
+```
+C:\xampp\mysql\bin\mysql.exe -u root -p interne_anmeldeplattform
 ```
 Für macOS:
 ```
-/Applications/XAMPP/xamppfiles/bin/mysql -u root -p
+/Applications/XAMPP/xamppfiles/bin/mysql -u root -p interne_anmeldeplattform
 ```
-Danach `ENTER` drücken, wenn wir lokal kein Passwort wollen.
-
-Im geöffneten Client (der Pfad ist relativ zum aktuellen Verzeichnis):
+Bei der Passwortabfrage `ENTER` drücken, wenn `root` lokal kein Passwort hat. Dann im Prompt:
 
 ```sql
 source database/database.sql;
 ```
 
-Unter XAMPP liegt der Client unter `C:\xampp\mysql\bin\mysql.exe`. Die Redirect-Schreibweise `mysql ... < datei.sql` funktioniert in der Windows PowerShell nicht, deshalb hier `source`.
+Die Redirect-Schreibweise `mysql ... < datei.sql` funktioniert in der Windows PowerShell nicht, deshalb hier `source`.
 
 ### 3. Prüfen
 
@@ -173,7 +174,7 @@ USE interne_anmeldeplattform;
 SHOW TABLES;
 ```
 
-Es müssen fünf Tabellen angezeigt werden: `ag`, `benutzer`, `betreuer`, `semester`, `versendete_mail`.
+Es müssen neun Tabellen angezeigt werden: `abwesenheit`, `ag`, `ag_angabe_je_semester`, `benutzer`, `betreuer`, `cron_status`, `mail_protokoll`, `semester`, `standardeinstellungen`.
 
 ### 4. Datenbankbenutzer anlegen (empfohlen auf der VM, optional auf dem eigenen Computer)
 
@@ -190,7 +191,7 @@ FLUSH PRIVILEGES;
 Die Zugangsdaten stehen in einer lokalen Konfigurationsdatei, die nicht ins Repository gehört:
 
 1. `config.example.php` nach `config.php` kopieren.
-2. Host (`localhost`), Datenbankname (`interne_anmeldeplattform`), Benutzer (den Benutzer aus Schritt 4, lokal auch `root`) und Passwort(lokal meist leer) eintragen.
+2. Host (`localhost`), Datenbankname (`interne_anmeldeplattform`), Benutzer (den Benutzer aus Schritt 4, lokal auch `root`) und Passwort (lokal meist leer) eintragen.
 
 `config.php` steht in der `.gitignore`. Zugangsdaten dürfen nie committet werden.
 

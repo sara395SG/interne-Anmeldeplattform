@@ -1,2 +1,3 @@
 vendor/
+/backend/db.php
 /config.php

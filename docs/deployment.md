@@ -128,7 +128,7 @@ Nur bei der Ersteinrichtung nötig.
    ```
    sudo mariadb interne_anmeldeplattform -e "SHOW TABLES;"
    ```
-   Es müssen fünf Tabellen angezeigt werden: `ag`, `benutzer`, `betreuer`, `semester`, `versendete_mail`.
+   Es müssen neun Tabellen angezeigt werden: `abwesenheit`, `ag`, `ag_angabe_je_semester`, `benutzer`, `betreuer`, `cron_status`, `mail_protokoll`, `semester`, `standardeinstellungen`.
 
 4. Konfigurationsdatei anlegen und die Zugangsdaten eintragen:
    ```
@@ -192,8 +192,24 @@ So wird die (bereits eingerichtete) VM auf den aktuellen Stand des `main`-Branch
 4. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Änderungen müssen sichtbar sein.
 
 5. Verbindung beenden mit `exit`.
+   
+**Extra:** Wenn in der Ausgabe von `git pull` die Datei `database/database.sql` auftaucht, passt die Datenbank auf der VM nicht mehr zum Code. `database.sql` legt nur Tabellen an und ändert keine bestehenden, und der Benutzer `anmeldeplattform` darf absichtlich keine Tabellen ändern. Solange nur fiktive Daten in der Datenbank stehen, die Datenbank als Administrator löschen und neu anlegen (dabei gehen alle Daten verloren):
 
-Extra: Um eine andere Branch auf der VM zu testen, folgende Befehle im Installationsordner ausführen (`BRANCH-NAME` durch den Namen der Branch ersetzen):
+```
+sudo mariadb -e "DROP DATABASE interne_anmeldeplattform; CREATE DATABASE interne_anmeldeplattform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
+
+```
+sudo mariadb interne_anmeldeplattform < database/database.sql
+```
+
+Der Benutzer `anmeldeplattform` und seine Rechte bleiben dabei erhalten, `config.php` muss nicht geändert werden.
+
+**Extra:** Um eine andere Branch auf der VM zu testen, folgende Befehle im Installationsordner ausführen (`BRANCH-NAME` durch den Namen der Branch ersetzen):
+
+```
+sudo git fetch
+```
 ```
 sudo git switch BRANCH-NAME
 ```
