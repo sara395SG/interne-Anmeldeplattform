@@ -169,7 +169,7 @@ standardeinstellungen (1 Zeile)      cron_status (1 Zeile)
 |---|---|---|---|---|
 | `ag` | die Arbeitsgruppen | einer AG | einige Dutzend | Koordinator (AG-Verwaltung, CSV-Import) |
 | `benutzer` | Benutzer mit Anmeldung | einer Person mit Login (AGL oder Koordinator) | je AG eine AGL, wenige Koordinatoren | Koordinator, Installation, "Passwort vergessen" |
-| `semester` | ein Semester mit Terminen und Schaltern | einem Semester | wenige (nur die letzten 4) | Cron-Job (anlegen, Status), Koordinator (Termine, Nachtragen) |
+| `semester` | ein Semester mit Terminen und Schaltern | einem Semester | wenige (nur 3: das kommende und die 2 davor) | Cron-Job (anlegen, Status), Koordinator (Termine, Nachtragen) |
 | `standardeinstellungen` | Vorlage fuer neue Semester | **genau einer** Zeile | 1 | Koordinator (Seite E-Mails/Einstellungen) |
 | `betreuer` | gemeldete Betreuer:innen | einer Person **in einem Semester** | je Semester einige Hundert | AGL (eigene AG), Koordinator (alle) |
 | `abwesenheit` | Abwesenheitszeitraeume | einem Zeitraum einer Person | wenige | AGL, Koordinator |
