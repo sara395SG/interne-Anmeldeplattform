@@ -303,7 +303,7 @@ Das ist die **Haupttabelle** der Anwendung.
 * Eine Person gehoert pro Semester zu **genau einer** AG. Ein AG-Wechsel ist eine Aenderung von `ag_id` (nur Koordinatoren duerfen das).
 * Indizes auf `(semester_id, ag_id)` fuer die Uebersichten je AG und auf `email` fuer die Suche nach ehemaligen Betreuer:innen.
 
-**Verwendung:** Eintragen und Bearbeiten (`agl.php`, `koordinator/meldungen.php`, Regeln in `betreuer_aktionen.php` und `validierung.php`), Export (`csv_export.php`), Mail "Ehemalige Betreuer:innen anschreiben" (Quelle: das vorherige Semester).
+**Verwendung:** Eintragen und Bearbeiten (`agl.php`, `koordinator/meldungen.php`, Regeln in `betreuer_aktionen.php` und `validierung.php`), Export (`csv_export.php`), Mail "Ehemalige Betreuer:innen anschreiben" (Quelle: letzen zwei Semester).
 
 ### 5.6 `abwesenheit` : Abwesenheitszeitraeume (Erweiterung)
 
@@ -489,7 +489,7 @@ Was sich aus vorhandenen Daten berechnen laesst, wird **nicht** zusaetzlich gesp
 | Ist die Meldefrist abgelaufen? | Heutiges Datum gegen `semester.meldefrist_datum` |
 | Welche Erinnerung ist als naechste dran? | `semester`-Termine und Abstaende gegen die erfolgreichen Zeilen in `mail_protokoll` |
 | Wer ist die AGL einer AG? | `benutzer` mit dieser `ag_id` und `rolle = 'AGL'` |
-| Wer war im letzten Semester Betreuer:in? | `betreuer` des Vorgaenger-Semesters |
+| Wer war in den letzten zwei Semester Betreuer:in? | `betreuer` der zwei Vorgänger-Semestern |
 
 Ein gespeichertes Feld "hat gemeldet" koennte veralten, sobald jemand Betreuer:innen loescht. Die Ableitung kann nie veralten.
 
