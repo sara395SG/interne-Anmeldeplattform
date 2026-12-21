@@ -175,7 +175,7 @@ standardeinstellungen (1 Zeile)      cron_status (1 Zeile)
 | `abwesenheit` | Abwesenheitszeitraeume | einem Zeitraum einer Person | wenige | AGL, Koordinator |
 | `ag_angabe_je_semester` | "Wir stellen keine Betreuer:innen" | einer AG in einem Semester | hoechstens AGs x Semester | AGL, Koordinator |
 | `mail_protokoll` | jede versendete oder fehlgeschlagene Mail | einem Versandversuch | waechst je Semester | nur das System |
-| `cron_status` | Lebenszeichen des taeglichen Jobs | **genau einer** Zeile | 1 | nur `cron/daily.php` |
+| `cron_status` | Lebenszeichen des taeglichen Jobs | **genau einer** Zeile | 1 | nur `cron/taeglich.php` |
 
 ---
 
@@ -362,7 +362,7 @@ ehemalige|<semester_id>|<email>
 
 | Spalte | Bedeutung |
 |---|---|
-| `letzter_start_am` | wann `cron/daily.php` zuletzt gestartet ist |
+| `letzter_start_am` | wann `cron/taeglich.php` zuletzt gestartet ist |
 | `letzter_erfolgreicher_abschluss_am` | wann er zuletzt **fehlerfrei** durchlief |
 | `letzter_lauf_fuer_datum` | fuer welches Datum gerechnet wurde (bei simuliertem Datum abweichend) |
 | `letzte_fehlermeldung` | Text des letzten Fehlers |
