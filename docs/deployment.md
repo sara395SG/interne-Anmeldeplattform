@@ -18,7 +18,7 @@ Zugangsdaten stehen nicht im öffentlichen Repository und werden vom Auftraggebe
 - [Verbindung zur VM](#verbindung-zur-vm)
 - [Ersteinrichtung](#ersteinrichtung)
 - [Datenbank einrichten](#datenbank-einrichten)
-- E-Mail-Versand einrichten
+- [E-Mail-Versand einrichten](#e-mail-versand-einrichten)
 - [Manuell auf die Datenbank zugreifen](#manuell-auf-die-datenbank-zugreifen)
 - [Update der Anwendung](#update-der-anwendung)
   - [Bibliotheken (Composer)](#bibliotheken-composer)
@@ -78,21 +78,20 @@ Nur nötig, wenn die Anwendung auf einer VM installiert wird, auf der sie noch n
    ```
    sudo git clone https://github.com/sara395SG/interne-Anmeldeplattform.git /var/www/html/anmeldeplattform
    ```
-6. Composer und die Bibliotheken installieren (siehe „Bibliotheken (Composer)“):
-
-```
-sudo apt install composer
-```
-```
-cd /var/www/html/anmeldeplattform
-```
-```
-sudo composer install --no-dev
-```
-
+6. Composer und die Bibliotheken installieren (siehe [„Bibliotheken (Composer)“](#bibliotheken-composer)):
+   ```
+   sudo apt install composer
+   ```
+   ```
+   cd /var/www/html/anmeldeplattform
+   ```
+   ```
+   sudo composer install --no-dev
+   ```
 7. Datenbank einrichten, wie unter [„Datenbank einrichten“](#datenbank-einrichten) beschrieben.
-8. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
-9. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job) - Einrichtung“](#einrichtung) beschrieben.
+8. E-Mail-Versand einrichten, wie unter [„E-Mail-Versand einrichten“](#e-mail-versand-einrichten) beschrieben.
+9. Im Browser `http://VM-IP/anmeldeplattform/` öffnen. Die Startseite der Anwendung muss erscheinen.
+10. Tägliche Ausführung einrichten wie unter [„Tägliche Ausführung (Cron-Job) - Einrichtung“](#einrichtung) beschrieben.
 
 ## Datenbank einrichten
 
@@ -176,33 +175,27 @@ Nur bei der Ersteinrichtung nötig.
 
 Nur bei der Ersteinrichtung nötig und wenn sich das Mailkonto ändert.
 
-Die Anwendung verschickt E-Mails (z. B. Aufforderungen und Erinnerungen) über den Mailserver des Instituts. Die Zugangsdaten stehen in config.php (angelegt unter „Datenbank einrichten“, Schritt 4).
+Die Anwendung verschickt E-Mails (z. B. Aufforderungen und Erinnerungen) über den Mailserver des Instituts. Die Zugangsdaten stehen in `config.php` (angelegt unter [„Datenbank einrichten“](#datenbank-einrichten), Schritt 4).
 
-1. Die Mail-Felder in config.php ausfüllen:
-
-```
+1. Die Mail-Felder in `config.php` ausfüllen:
+   ```
    cd /var/www/html/anmeldeplattform
    ```
    ```
    sudo nano config.php
    ```
-   
-   Was in jedes Feld gehört, steht als Kommentar in config.example.php. Speichern mit Strg+O und Enter, beenden mit Strg+X.
+   Was in jedes Feld gehört, steht als Kommentar in `config.example.php`. Speichern mit Strg+O und Enter, beenden mit Strg+X.
 
-Welches Konto endgültig verwendet wird (z. B. eine NoReply-Adresse des Instituts), ist noch nicht festgelegt. Bis dahin tragen wir zum Testen unser eigenes Konto ein.
+   Welches Konto endgültig verwendet wird (z. B. eine NoReply-Adresse des Instituts), ist noch nicht festgelegt. Bis dahin tragen wir zum Testen unser eigenes Konto ein.
 
 2. Test-E-Mail verschicken:
-
-```
-sudo -u www-data php scripts/test_email.php EMPFAENGER
-```
-```
-sudo php scripts/test_email.php EMPFAENGER
-```
-
-EMPFAENGER durch die eigene E-Mail-Adresse ersetzen.
-sudo -u www-data führt das Skript als Apache-Benutzer aus, so wie später die Anwendung und der Cron-Job. So prüft man gleichzeitig, ob www-data die Datei config.php lesen darf.
-Bei Test-E-Mail erfolgreich gesendet. hat der Mailserver die Mail angenommen. Danach prüfen, ob sie angekommen ist (ggf. im Spam-Ordner).
+   ```
+   sudo php scripts/test_email.php EMPFAENGER
+   ```
+   - `EMPFAENGER` durch die eigene E-Mail-Adresse ersetzen.
+   - `sudo` ist nötig, weil nur root und Apache `config.php` lesen dürfen (siehe [„Datenbank einrichten“](#datenbank-einrichten), Schritt 4).
+   - Bei `Test-E-Mail erfolgreich gesendet.` hat der Mailserver die Mail angenommen. Danach prüfen, ob sie angekommen ist (ggf. im Spam-Ordner).
+   - Optional: Mit `sudo -u www-data php scripts/test_email.php EMPFAENGER` läuft das Skript als Apache-Benutzer, so wie später die Anwendung und der Cron-Job. So prüft man zusätzlich, ob `www-data` die Datei `config.php` lesen darf.
 
 ## Manuell auf die Datenbank zugreifen
 
@@ -282,7 +275,7 @@ sudo git pull
 
 ### Bibliotheken (Composer)
 
-Die Anwendung verwendet PHPMailer für den E-Mail-Versand. Die Bibliotheken liegen im Ordner vendor/, der nicht im Repository liegt. Deshalb müssen sie auf der VM mit Composer installiert werden:
+Die Anwendung verwendet PHPMailer für den E-Mail-Versand. Die Bibliotheken liegen im Ordner `vendor/`, der nicht im Repository liegt. Deshalb müssen sie auf der VM mit Composer installiert werden:
 
 - einmalig Composer installieren: `sudo apt install composer`
 - nach jedem Update, bei dem in der Ausgabe von `git pull` die Datei `composer.json` oder `composer.lock` auftaucht, im Installationsordner ausführen:

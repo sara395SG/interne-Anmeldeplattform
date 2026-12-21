@@ -89,7 +89,7 @@ function requireLogin() {
 
         // Redirect the user to the login page.
         // The absolute URL path points to the project's index.php file.
-        header("Location: /TPSE_Webanwendung/interne-Anmeldeplattform/index.php");
+        header("Location: index.php");
 
         // Stop executing the remaining PHP code.
         exit;
@@ -111,10 +111,9 @@ function requireRole($role) {
 
         // If the user's role does not match the required role,
         // redirect them to the login page.
-        header("Location: /TPSE_Webanwendung/interne-Anmeldeplattform/index.php");
+        header("Location: index.php");
 
         // Stop executing the remaining PHP code.
         exit;
     }
 }
-
