@@ -160,11 +160,13 @@ Nur bei der Ersteinrichtung nötig.
    - Danach kann sich der Koordinator unter `http://VM-IP/anmeldeplattform/` anmelden.
 
 E-Mail-Versand einrichten
+
 Nur bei der Ersteinrichtung nötig und wenn sich das Mailkonto ändert.
 
 Die Anwendung verschickt E-Mails (z. B. Aufforderungen und Erinnerungen) über den Mailserver des Instituts. Die Zugangsdaten stehen in config.php (angelegt unter „Datenbank einrichten“, Schritt 4).
 
 1. Die Mail-Felder in config.php ausfüllen:
+   
    cd /var/www/html/anmeldeplattform
    sudo nano config.php
    
@@ -173,6 +175,7 @@ Die Anwendung verschickt E-Mails (z. B. Aufforderungen und Erinnerungen) über d
 Welches Konto endgültig verwendet wird (z. B. eine NoReply-Adresse des Instituts), ist noch nicht festgelegt. Bis dahin tragen wir zum Testen unser eigenes Konto ein.
 
 2. Test-E-Mail verschicken:
+   
 sudo -u www-data php scripts/test_email.php EMPFAENGER
 sudo php scripts/test_email.php EMPFAENGER
 
