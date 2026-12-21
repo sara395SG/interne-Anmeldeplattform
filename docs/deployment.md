@@ -148,6 +148,17 @@ Nur bei der Ersteinrichtung nötig.
    ```
    So können nur root und Apache (`www-data`) die Datei lesen, andere Benutzer der VM nicht. `config.php` steht in der `.gitignore` und wird von `git pull` nicht verändert.
 
+5. Koordinatoren-Accounts anlegen, für jeden Koordinator einmal (aktuell zwei):
+   ```
+   cd /var/www/html/anmeldeplattform
+   ```
+   ```
+   sudo php scripts/koordinator-anlegen.php "Vorname Nachname" name@example.org
+   ```
+   - `sudo` ist nötig, weil nur root und Apache `config.php` lesen dürfen (siehe Schritt 4).
+   - Das Skript zeigt das Passwort nur einmal an. In der Datenbank steht nur der Hash. Das Passwort sofort notieren und dem Koordinator geben.
+   - Danach kann sich der Koordinator unter `http://VM-IP/anmeldeplattform/` anmelden.
+
 ## Manuell auf die Datenbank zugreifen
 
 Als Administrator (kein Datenbank-Passwort nötig):
