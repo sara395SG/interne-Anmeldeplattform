@@ -190,11 +190,12 @@ Die Anwendung verschickt E-Mails (z. B. Aufforderungen und Erinnerungen) über d
 
 2. Test-E-Mail verschicken:
    ```
-   sudo -u www-data php scripts/test_email.php EMPFAENGER
+   sudo php scripts/test_email.php EMPFAENGER
    ```
    - `EMPFAENGER` durch die eigene E-Mail-Adresse ersetzen.
-   - `sudo -u www-data` führt das Skript als Apache-Benutzer aus, so wie später die Anwendung und der Cron-Job. So prüft man gleichzeitig, ob `www-data` die Datei `config.php` lesen darf.
+   - `sudo` ist nötig, weil nur root und Apache `config.php` lesen dürfen (siehe [„Datenbank einrichten“](#datenbank-einrichten), Schritt 4).
    - Bei `Test-E-Mail erfolgreich gesendet.` hat der Mailserver die Mail angenommen. Danach prüfen, ob sie angekommen ist (ggf. im Spam-Ordner).
+   - Optional: Mit `sudo -u www-data php scripts/test_email.php EMPFAENGER` läuft das Skript als Apache-Benutzer, so wie später die Anwendung und der Cron-Job. So prüft man zusätzlich, ob `www-data` die Datei `config.php` lesen darf.
 
 ## Manuell auf die Datenbank zugreifen
 
