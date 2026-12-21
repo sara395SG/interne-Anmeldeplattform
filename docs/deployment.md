@@ -237,9 +237,7 @@ sudo git pull
 
 ### Bibliotheken (Composer)
 
-Auf der VM wird Composer im Moment nicht gebraucht. In `composer.json` steht nur PHPUnit, und zwar unter `require-dev`. Das bedeutet: nur für die Tests (lokal und in GitHub Actions), nicht für die laufende Anwendung.
-
-Sobald die Anwendung selbst eine Bibliothek verwendet (z. B. PHPMailer für die Erinnerungsmails), steht diese unter `require` und muss auch auf der VM installiert werden, weil der Ordner `vendor/` nicht im Repository liegt. Dann:
+Die Anwendung verwendet PHPMailer für den E-Mail-Versand. Die Bibliotheken liegen im Ordner vendor/, der nicht im Repository liegt. Deshalb müssen sie auf der VM mit Composer installiert werden:
 
 - einmalig Composer installieren: `sudo apt install composer`
 - nach jedem Update, bei dem in der Ausgabe von `git pull` die Datei `composer.json` oder `composer.lock` auftaucht, im Installationsordner ausführen:
