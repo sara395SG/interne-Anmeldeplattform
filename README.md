@@ -11,9 +11,22 @@ Diese README beschreibt, wie man die Anwendung auf dem eigenen Computer für die
 1. [Repository herunterladen](#1-repository-herunterladen)
 2. [Anwendung starten](#2-anwendung-starten)
 3. [Änderungen übernehmen](#3-änderungen-übernehmen)
+   - [Änderungen anderer Teammitglieder herunterladen](#änderungen-anderer-teammitglieder-herunterladen)
+   - [Neues Issue beginnen](#neues-issue-beginnen)
+   - [Eigene Änderungen hochladen](#eigene-änderungen-hochladen)
+   - [Pull Request erstellen](#pull-request-erstellen-wenn-das-issue-fertig-ist)
+   - [Review und Merge (Reviewer)](#review-und-merge-reviewer)
+   - [Wenn sich `main` in der Zwischenzeit geändert hat](#wenn-sich-main-in-der-zwischenzeit-geändert-hat)
 4. [Datenbank lokal einrichten](#4-datenbank-lokal-einrichten)
 5. [Bibliotheken (Composer)](#5-bibliotheken-composer)
+   - [Composer installieren (einmalig)](#composer-installieren-einmalig)
+   - [Bibliotheken installieren](#bibliotheken-installieren)
+   - [Neue Bibliothek hinzufügen](#neue-bibliothek-hinzufügen)
+   - [Bibliotheken aktualisieren](#bibliotheken-aktualisieren)
 6. [Automatisierte Tests](#6-automatisierte-tests)
+   - [Neuen Test schreiben](#neuen-test-schreiben)
+   - [Automatische Ausführung mit GitHub Actions](#automatische-ausführung-mit-github-actions)
+   - [Tests lokal ausführen (optional)](#tests-lokal-ausführen-optional)
 7. [Tägliche Ausführung auf dem Server](#7-tägliche-ausführung-auf-dem-server)
 
 ## Voraussetzungen
@@ -34,14 +47,14 @@ Diese README beschreibt, wie man die Anwendung auf dem eigenen Computer für die
 ## 2. Anwendung starten
 
 1. XAMPP Control Panel öffnen.
-2. Bei **Apache** auf **Start** klicken.
+2. Bei **Apache** und bei **MySQL** jeweils auf **Start** klicken.
 3. Visual Studio Code öffnen.
 4. Den Projektordner `interne-Anmeldeplattform` öffnen.
 5. Im Browser folgende Adresse aufrufen:
 
    `http://localhost/TPSE_Webanwendung/interne-Anmeldeplattform/`
 
-Die Anwendung wird über den lokalen Apache-Webserver ausgeführt.
+Die Anwendung wird über den lokalen Apache-Webserver ausgeführt, die Daten liegen in der lokalen MySQL/MariaDB-Datenbank. Beim ersten Start muss die Datenbank zuerst eingerichtet werden (siehe Abschnitt [Datenbank lokal einrichten](#4-datenbank-lokal-einrichten)).
 
 ## 3. Änderungen übernehmen
 
@@ -87,6 +100,8 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 3. Wenn alles passt und die Tests grün sind: **Review changes → Approve**.
 4. **Merge pull request** und **Confirm merge** anklicken.
 5. **Delete branch** anklicken.
+6. Auf dem GitHub-Projektboard den Status des Issues auf **Done** setzen.
+7. In der Excel-Datei **Zeitmanagement** (liegt im Team Drive) im Blatt **Issues** eintragen, in welcher Iteration das Issue abgeschlossen wurde.
 
 ### Wenn sich `main` in der Zwischenzeit geändert hat
 
@@ -225,28 +240,100 @@ Nötig nach dem ersten Klonen und nach jedem Pull, bei dem sich `composer.json` 
 
 1. In einer eigenen Branch `composer update` ausführen. Das installiert die neuesten Versionen, die `composer.json` erlaubt, und aktualisiert `composer.lock`.
 2. `composer.lock` committen, pushen und Pull Request erstellen. Die automatisierten Tests zeigen, ob mit den neuen Versionen noch alles funktioniert.
-
 ## 6. Automatisierte Tests
 
-Die Tests liegen im Ordner `tests/`. Sie laufen bei jedem Push und jedem Pull Request automatisch über GitHub Actions. Das Ergebnis (✓ oder ✗) steht im Pull Request und in der Spalte **Actions**. Dort sieht man bei einem Fehler auch, welcher Test fehlgeschlagen ist.
+Die Tests liegen im Ordner `tests/`. Sie laufen bei jedem Push und jedem Pull Request automatisch über GitHub Actions. Das Ergebnis (✓ oder ✗) steht im Pull Request und im Tab **Actions**. Dort sieht man bei einem Fehler auch, welcher Test fehlgeschlagen ist und mit welcher Meldung.
 
 ### Neuen Test schreiben
 
-1. `tests/BeispielTest.php` kopieren und umbenennen, z. B. `tests/StichtagTest.php`.
-2. Dateiname und Klassenname müssen gleich sein und auf `Test` enden.
+Es gibt zwei Arten von Tests:
+
+- **Tests mit Datenbank** (die meisten): erben von `DatenbankTestCase`. Beispiel: `tests/DatenbankBeispielTest.php`.
+- **Tests ohne Datenbank**, z. B. für reine Berechnungen: erben direkt von `TestCase`. Beispiel: `tests/BeispielTest.php`.
+
+`tests/BeispielTest.php` erklärt in den Kommentaren am besten, wie ein Test grundsätzlich aufgebaut ist. Deshalb zuerst dort nachlesen, auch wenn man einen Datenbanktest schreibt.
+
+So legt man einen neuen Datenbanktest an:
+
+1. Neue Datei in `tests/` anlegen, z. B. `tests/StichtagTest.php`. Dateiname und Klassenname müssen gleich sein und auf `Test` enden, sonst findet PHPUnit den Test nicht.
+2. `DatenbankTestCase.php` einbinden und davon erben:
+
+   ```php
+   <?php
+
+   require_once __DIR__ . '/DatenbankTestCase.php';
+
+   class StichtagTest extends DatenbankTestCase
+   {
+       public function testStichtagWirdGespeichert(): void
+       {
+           // Über $this->pdo auf die Testdatenbank zugreifen.
+       }
+   }
+   ```
+
 3. Jede `public function`, deren Name mit `test` beginnt, wird automatisch ausgeführt.
 4. Test zusammen mit dem Code, den er prüft, in derselben Branch committen und pushen.
 
+Wichtig für Datenbanktests:
+
+- Vor **jedem einzelnen Test** (ein Test entspricht einer Funktion) werden alle Tabellen gelöscht und anhand von `database/database.sql` neu angelegt. Jeder Test startet also mit einer leeren Datenbank.
+- Daten, die ein Test braucht, muss er deshalb selbst einfügen. Ein Test darf sich nicht auf Daten aus einem anderen Test verlassen.
+- Wird `database/database.sql` geändert, verwenden die Tests automatisch das neue Schema.
+
+### Automatische Ausführung mit GitHub Actions
+
+Die Datei `.github/workflows/automatisierte-tests.yml` legt fest, was GitHub bei jedem Push und Pull Request ausführt. Dort sieht man genau, welche PHP- und MariaDB-Version installiert werden, wie die Testdatenbank eingerichtet wird und mit welchem Befehl die Tests gestartet werden.
+
+Für die Tests startet GitHub eine eigene MariaDB-Datenbank. Sie hat nichts mit der lokalen Datenbank oder der Datenbank auf der VM zu tun.
+
+Die Workflow-Datei betrifft die Tests aller Teammitglieder, deshalb nur nach Absprache ändern.
+
 ### Tests lokal ausführen (optional)
 
-Nicht nötig, weil die Tests ohnehin bei jedem Push laufen. Lokal sieht man das Ergebnis aber sofort, ohne pushen zu müssen.
+Nicht nötig, weil die Tests ohnehin bei jedem Push laufen. Lokal sieht man das Ergebnis aber sofort, ohne pushen und auf GitHub warten zu müssen.
 
-1. Composer installieren und `composer install` ausführen (siehe Abschnitt [Bibliotheken (Composer)](#5-bibliotheken-composer)).
-2. Windows: `vendor\bin\phpunit tests`, macOS: `vendor/bin/phpunit tests`
+**1. Composer einrichten**
 
-### Workflow-Datei
+Composer installieren und `composer install` ausführen (siehe Abschnitt [Bibliotheken (Composer)](#5-bibliotheken-composer)). Damit wird PHPUnit in den Ordner `vendor/` installiert.
 
-Die Datei `.github/workflows/automatisierte-tests.yml` legt fest, was GitHub bei jedem Push und Pull Request ausführt. Sie betrifft die Tests aller Teammitglieder, deshalb nur nach Absprache ändern.
+**2. Testdatenbank anlegen (einmalig)**
+
+Die Tests brauchen eine eigene, leere Datenbank namens `interne_anmeldeplattform_test`. Auf keinen Fall die Entwicklungsdatenbank verwenden: Vor jedem Test werden alle Tabellen gelöscht. Deshalb akzeptiert `DatenbankTestCase` nur Datenbanknamen, die auf `test` enden.
+
+Anlegen z. B. über phpMyAdmin oder mit:
+
+```sql
+CREATE DATABASE interne_anmeldeplattform_test
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+Die Tabellen müssen nicht manuell angelegt werden, das passiert automatisch vor jedem Test.
+
+**3. Tests ausführen**
+
+MySQL/MariaDB in XAMPP muss laufen. Dann im Hauptverzeichnis des Projekts:
+
+- Windows: `vendor\bin\phpunit tests`
+- macOS: `vendor/bin/phpunit tests`
+
+**Zugangsdaten**
+
+Ohne weitere Einstellungen verwenden die Tests die XAMPP-Standardwerte:
+
+- Host: `127.0.0.1`
+- Port: `3306`
+- Datenbank: `interne_anmeldeplattform_test`
+- Benutzer: `root`
+- Passwort: leer
+
+Wer lokal andere Zugangsdaten hat, kann sie über die Umgebungsvariablen `TEST_DB_HOST`, `TEST_DB_PORT`, `TEST_DB_NAME`, `TEST_DB_USER` und `TEST_DB_PASSWORD` setzen, z. B.:
+
+- Windows (PowerShell): `$env:TEST_DB_PASSWORD="meinPasswort"; vendor\bin\phpunit tests`
+- macOS: `TEST_DB_PASSWORD=meinPasswort vendor/bin/phpunit tests`
+
+Die Zugangsdaten so nur im Terminal setzen und nicht in eine Datei im Repository schreiben.
 
 ## 7. Tägliche Ausführung auf dem Server
 
