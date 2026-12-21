@@ -193,7 +193,7 @@ So wird die (bereits eingerichtete) VM auf den aktuellen Stand des `main`-Branch
 
 5. Verbindung beenden mit `exit`.
    
-   Extra: Wenn in der Ausgabe von `git pull` die Datei `database/database.sql` auftaucht, passt die Datenbank auf der VM nicht mehr zum Code. `database.sql` legt nur Tabellen an und ändert keine bestehenden, und der Benutzer `anmeldeplattform` darf absichtlich keine Tabellen ändern. Solange nur fiktive Daten in der Datenbank stehen, die Datenbank als Administrator löschen und neu anlegen (dabei gehen alle Daten verloren):
+**Extra:** Wenn in der Ausgabe von `git pull` die Datei `database/database.sql` auftaucht, passt die Datenbank auf der VM nicht mehr zum Code. `database.sql` legt nur Tabellen an und ändert keine bestehenden, und der Benutzer `anmeldeplattform` darf absichtlich keine Tabellen ändern. Solange nur fiktive Daten in der Datenbank stehen, die Datenbank als Administrator löschen und neu anlegen (dabei gehen alle Daten verloren):
 
 ```
 sudo mariadb -e "DROP DATABASE interne_anmeldeplattform; CREATE DATABASE interne_anmeldeplattform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
@@ -205,7 +205,7 @@ sudo mariadb interne_anmeldeplattform < database/database.sql
 
 Der Benutzer `anmeldeplattform` und seine Rechte bleiben dabei erhalten, `config.php` muss nicht geändert werden.
 
-Extra: Um eine andere Branch auf der VM zu testen, folgende Befehle im Installationsordner ausführen (`BRANCH-NAME` durch den Namen der Branch ersetzen):
+**Extra:** Um eine andere Branch auf der VM zu testen, folgende Befehle im Installationsordner ausführen (`BRANCH-NAME` durch den Namen der Branch ersetzen):
 
 ```
 sudo git fetch
