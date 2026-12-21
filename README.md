@@ -98,7 +98,7 @@ Niemand arbeitet direkt auf `main`. Jedes Issue wird in einer eigenen Branch umg
 ## 4. Datenbank lokal einrichten
 ### Voraussetzungen
 
-- **Datenbankserver:** MariaDB 10.5+ oder MySQL ab 8.0.16 (entwickelt und getestet mit MariaDB 10.11)
+- **Datenbankserver:** MariaDB 10.4+ oder MySQL ab 8.0.16 (entwickelt und getestet mit MariaDB 10.11)
 - **PHP:** 8.3 (getestet) mit den Erweiterungen `pdo_mysql` und `mbstring`
 - **Unter Windows** lässt sich beides z. B. mit [XAMPP](https://www.apachefriends.org/) installieren. Es enthält MariaDB, Apache, PHP und phpMyAdmin.
 
