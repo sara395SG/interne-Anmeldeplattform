@@ -9,20 +9,20 @@ class DatenbankBeispielTest extends DatenbankTestCase
   {
     // Einen Datensatz in die Tabelle ag einfügen.
     $stmt = $this->pdo->prepare(
-      'INSERT INTO ag (id, name) VALUES (:id, :name)'
+      'INSERT INTO ag (ag_id, name) VALUES (:ag_id, :name)'
     );
 
     $stmt->execute([
-      'id' => 999,
+      'ag_id' => 999,
       'name' => 'AG Test',
     ]);
 
     // Den eingefügten Datensatz wieder auslesen.
     $stmt = $this->pdo->prepare(
-      'SELECT name FROM ag WHERE id = :id'
+      'SELECT name FROM ag WHERE ag_id = :ag_id'
     );
 
-    $stmt->execute(['id' => 999]);
+    $stmt->execute(['ag_id' => 999]);
 
     $name = $stmt->fetchColumn();
 
