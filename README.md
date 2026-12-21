@@ -159,7 +159,7 @@ USE interne_anmeldeplattform;
 SHOW TABLES;
 ```
 
-Es müssen fünf Tabellen angezeigt werden: `ag`, `benutzer`, `betreuer`, `semester`, `versendete_mail`.
+Es müssen fünf Tabellen angezeigt werden: `abwesenheit`, `ag`, `ag_angabe_je_semester`, `benutzer`, `betreuer`, `cron_status`, `mail_protokoll`, `semester`, `standardeinstellungen`.
 
 ### 4. Datenbankbenutzer anlegen (empfohlen auf der VM, optional auf dem eigenen Computer)
 
