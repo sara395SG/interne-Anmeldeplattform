@@ -254,6 +254,11 @@ sudo mariadb interne_anmeldeplattform < database/database.sql
 
 Der Benutzer `anmeldeplattform` und seine Rechte bleiben dabei erhalten, `config.php` muss nicht geändert werden.
 
+Testdateneinträge hinzufügen:
+```
+sudo mariadb interne_anmeldeplattform < database/testInsertInto.sql
+```
+
 **Extra:** Um eine andere Branch auf der VM zu testen, folgende Befehle im Installationsordner ausführen (`BRANCH-NAME` durch den Namen der Branch ersetzen):
 
 ```
