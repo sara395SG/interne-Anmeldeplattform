@@ -6,7 +6,8 @@ requireRole("Koordinator");
 
 ?>
 
-<h1>Koordinator Startseite</h1>
+<h1>Termine</h1>
+
 
 <form action="logout.php" method="POST">
     <button type="submit">Abmelden</button>
