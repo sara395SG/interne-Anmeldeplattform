@@ -6,28 +6,78 @@ requireRole("Koordinator");
 
 $fehler = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+if (isset($_POST["loeschen"])) {
+    // 1. Semester löschen
+
+    $stmt = $pdo->prepare("DELETE FROM semester WHERE semester_id = :semester_id");
+    $stmt->execute(["semester_id" => $_POST["loeschen"]]);
+
+    header("Location: termine.php");
+    exit;
+
+} elseif (isset($_POST["nachtragen"])) {
+    // 2. Vergangenes Semester nachtragen (hier gibt es kein Aufforderungsdatum oder Meldefrist)
+
+    // Daten nehmen
+    $semesterart = $_POST["semesterart"];
+    $jahr = $_POST["jahr"];
+
+    // Anfang des Semesters berechnen
+    if ($semesterart === "SoSe") {
+        $beginn = $jahr . "-04-01";
+    } else {
+        $beginn = $jahr . "-10-01";
+    }
+
+    // nachschauen, ob das Semester schon existiert
+    $sql = "SELECT COUNT(*) FROM semester WHERE semesterart = :semesterart AND jahr = :jahr";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute(["semesterart" => $_POST["semesterart"], "jahr" => $_POST["jahr"]]);
+
+    if ($stmt->fetchColumn() > 0) {
+        $fehler = "Dieses Semester gibt es schon.";
+    }
+    
+    // nachschauen, dass das vergangene Semester in der Vergangenheit liegt
+    if ($beginn >= date("Y-m-d")) {
+        $fehler = "Dieses Semester hat noch nicht begonnen.";
+    }
+
+    if ($fehler === "") {
+        $sql = "INSERT INTO semester (semesterart, jahr, semesterbeginn_datum, status) VALUES (:semesterart, :jahr, :semesterbeginn_datum, :status)";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            "semesterart" => $_POST["semesterart"],
+            "jahr" => $_POST["jahr"],
+            "semesterbeginn_datum" => $beginn,
+            "status" => "importiert"]);
+
+        header("Location: termine.php");
+        exit;
+    }
+
+} elseif ($_SERVER["REQUEST_METHOD"] === "POST") {
+    // 3. Neues Semester anlegen oder Termine ändern
 
     $aufforderung = $_POST["aufforderung"];
     $meldefrist = $_POST["meldefrist"];
 
-    // check input given
+    //nachschauen, dass die eingegebenen Daten korrekt sind
     if ($meldefrist < $aufforderung) {
-        // semester cannot be created/changes cannot be made because of temporal issues
         $fehler = "Die Meldefrist darf nicht vor der Aufforderung liegen.";
     } elseif (!isset($_POST["semester_id"])) {
-        // new Semester was requested to be created
+        // neues Semester soll erstellt werden
 
-        // checks that there exists no other active semester
+        // nachschauen, dass es keine aktive Semester gibt
         $sql = "SELECT COUNT(*) FROM semester WHERE status = 'aktiv'";
         $stmt = $pdo->prepare($sql);
         $stmt->execute();
 
         if ($stmt->fetchColumn() > 0) {
-            $fehler = "Es ist noch ein Semester aktiv.";
+            $fehler = "Es ist noch ein Semester aktiv. Geplante Semester sind nicht vorgesehen, sie werden automatisch erzeugt, wenn es Zeit ist.";
         }
 
-        // checks that there is no semester for that type and year
+        // nachschauen, dass es dieses Semester noch nicht gibt
         $sql = "SELECT COUNT(*) FROM semester WHERE semesterart = :semesterart AND jahr = :jahr";
         $stmt = $pdo->prepare($sql);
         $stmt->execute(["semesterart" => $_POST["semesterart"], "jahr" => $_POST["jahr"]]);
@@ -38,9 +88,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     if ($fehler === "") {
-        // save new semester or requested changes in database
+        // Semester speichern
         if (isset($_POST["semester_id"])) {
-            // Semester existed, but its Termine were changed
+            // Semester existierte schon, Termine wurden geändert
             $sql = "UPDATE semester SET aufforderung_datum = :aufforderung_datum, meldefrist_datum = :meldefrist_datum WHERE semester_id = :semester_id";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
@@ -48,12 +98,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 "meldefrist_datum" =>$meldefrist,
                 "semester_id" => $_POST["semester_id"]]);
         } else{
-            // new Semester was created
+            // neues Semester wurde erstellt
 
             $semesterart = $_POST["semesterart"];
             $jahr = $_POST["jahr"];
 
-            // calculate the beginning of the Semester
+            // Anfang des Semesters berechnen
             if ($semesterart === "SoSe") {
                 $beginn = $jahr . "-04-01";
             } else {
@@ -78,6 +128,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
+// existierende Semester nehmen um die in der Tabelle zu zeigen
 $sql = "SELECT * FROM semester ORDER BY semesterbeginn_datum DESC";
 $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
@@ -122,22 +173,30 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
             <th>Meldefrist</th>
             <th>Status</th>
             <th></th>
+            <th></th>
         </tr>
         <?php foreach ($termine as $termin): ?>
             <tr>
                 <td><?php echo $termin["semesterart"] . " " . $termin["jahr"]; ?></td>
-                <td><?php echo date("d.m.Y", strtotime($termin["aufforderung_datum"])); ?></td>
-                <td><?php echo date("d.m.Y", strtotime($termin["meldefrist_datum"])); ?> </td>
+                <td><?php echo $termin["aufforderung_datum"] ? date("d.m.Y", strtotime($termin["aufforderung_datum"])) : "–"; ?></td>
+                <td><?php echo $termin["meldefrist_datum"] ? date("d.m.Y", strtotime($termin["meldefrist_datum"])) : "–"; ?></td>
                 <td><?php echo $termin["status"]; ?> </td>
                 <td>
-                    <form method="GET" action="">
-                        <button type="submit" name="aendern" value="<?php echo $termin["semester_id"]; ?>">Ändern</button>
+                    <?php if ($termin["status"] !== "importiert"): ?>
+                        <form method="GET" action="">
+                            <button type="submit" name="aendern" value="<?php echo $termin["semester_id"]; ?>">Ändern</button>
+                        </form>
+                    <?php endif; ?>
+                    </td>
+                    <td>
+                    <form method="POST" action="" onsubmit="return confirm('Semester wirklich löschen? Alle Daten der angemeldeten Betreuer werden auch gelöscht.');">
+                        <button type="submit" name="loeschen" value="<?php echo $termin["semester_id"]; ?>">Löschen</button>
                     </form>
                 </td>
             </tr>
-            <tr>
-                <td colspan="5">
-                    <?php if (($_GET["aendern"] ?? "") == $termin["semester_id"]): ?>
+            <?php if (($_GET["aendern"] ?? "") == $termin["semester_id"]): ?>
+                <tr>
+                    <td colspan="6">
                         <form method="POST" action="">
                             <input type="hidden" name="semester_id" value="<?php echo $termin["semester_id"]; ?>">
 
@@ -149,13 +208,13 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
                             </label>
                             <button type="submit">Speichern</button>
                         </form>
-                    <?php endif; ?>
-                </td>
-            </tr>
+                    </td>
+                </tr>
+            <?php endif; ?>
         <?php endforeach; ?>
     </table>
 
-    <p>Hier können Sie neue Semester anlegen:</p>
+    <p>Hier können Sie ein neues Semester anlegen. Das ist nur möglich, wenn gerade kein Semester aktiv ist. Die Termine des aktiven Semesters können Sie oben über „Ändern“ anpassen.</p>
                 
     <form method="POST" action="" class="formular">
 
@@ -176,6 +235,21 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
         <button type="submit">Speichern</button>
 
+    </form>
+
+    <p>Hier können Sie ein vergangenes Semester nachtragen (Aufforderung und Meldefrist sind deswegen nicht nötig):</p>
+
+    <form method="POST" action="" class="formular">
+        <label for="alt-semesterart">Semester:</label>
+        <select id="alt-semesterart" name="semesterart" required>
+            <option value="SoSe">Sommersemester</option>
+            <option value="WiSe">Wintersemester</option>
+        </select>
+
+        <label for="alt-jahr">Jahr:</label>
+        <input type="number" id="alt-jahr" name="jahr" min="2025" max="3000" required> 
+
+        <button type="submit" name="nachtragen" value="1">Nachtragen</button>
     </form>
 
     <form action="koordinator.php" method="GET">
