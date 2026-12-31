@@ -76,3 +76,19 @@ table button,
 .formular button {
     padding: 8px 16px;
 }
+
+/* Zurück-Button oben links */
+.zurueck {
+    text-align: left;
+}
+
+.zurueck button {
+    padding: 8px 16px;
+}
+
+/* Trennlinie zwischen den Abschnitten */
+hr {
+    border: none;
+    border-top: 2px solid #23476b;
+    margin: 40px 0;
+}

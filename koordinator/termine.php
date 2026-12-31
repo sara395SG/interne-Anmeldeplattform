@@ -6,10 +6,12 @@ requireRole("Koordinator");
 
 $fehler = "";
 
+// das wird ausgeführt, wenn ein Formular ausgefüllt wurde. Dass kann sein weil ein Semester erstellt, geändert oder gelöscht werden soll
 if (isset($_POST["loeschen"])) {
-    // 1. Semester löschen
+    // 1. Semester löschen. Hier enthält $_POST["loeschen"] das semester_id
 
-    $stmt = $pdo->prepare("DELETE FROM semester WHERE semester_id = :semester_id");
+    $sql = "DELETE FROM semester WHERE semester_id = :semester_id";
+    $stmt = $pdo->prepare($sql);
     $stmt->execute(["semester_id" => $_POST["loeschen"]]);
 
     header("Location: termine.php");
@@ -33,7 +35,6 @@ if (isset($_POST["loeschen"])) {
     $sql = "SELECT COUNT(*) FROM semester WHERE semesterart = :semesterart AND jahr = :jahr";
     $stmt = $pdo->prepare($sql);
     $stmt->execute(["semesterart" => $_POST["semesterart"], "jahr" => $_POST["jahr"]]);
-
     if ($stmt->fetchColumn() > 0) {
         $fehler = "Dieses Semester gibt es schon.";
     }
@@ -161,6 +162,10 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 <body>
     <main>
 
+    <form action="koordinator.php" method="GET" class="zurueck">
+        <button type="submit">Zurück zur Startseite</button>
+    </form>
+
     <h1>Termine</h1>
 
     <?php if ($fehler !== ""): ?>
@@ -226,6 +231,9 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
         <?php endforeach; ?>
     </table>
 
+    <hr>
+
+    <h3>Neues Semester anlegen</h3>
     <p>Hier können Sie ein neues Semester anlegen. Das ist nur möglich, wenn gerade kein Semester aktiv ist. Die Termine des aktiven Semesters können Sie oben über „Ändern“ anpassen.</p>
                 
     <form method="POST" action="" class="formular">
@@ -245,10 +253,13 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
         <label for="meldefrist">Meldefrist:</label>
         <input type="date" id="meldefrist" name="meldefrist" required>
 
-        <button type="submit">Speichern</button>
+        <button type="submit">Anlegen</button>
 
     </form>
 
+    <hr>
+
+    <h3>Vergangene Semester nachtragen</h3>
     <p>Hier können Sie ein vergangenes Semester nachtragen (Aufforderung und Meldefrist sind deswegen nicht nötig):</p>
 
     <form method="POST" action="" class="formular">
@@ -265,7 +276,7 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     </form>
 
     <form action="koordinator.php" method="GET">
-        <button type="submit">Zurück</button>
+        <button type="submit">Zurück zur Startseite</button>
     </form>
 
     </main>
