@@ -4,48 +4,78 @@ require_once __DIR__ . "/../backend/auth.php";
 
 requireRole("Koordinator");
 
+$fehler = "";
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $aufforderung = $_POST["aufforderung"];
     $meldefrist = $_POST["meldefrist"];
 
-    // save Data in Database
-    if (isset($_POST["semester_id"])) {
-        // Semester existed, but its Termine were changed
-        $sql = "UPDATE semester SET aufforderung_datum = :aufforderung_datum, meldefrist_datum = :meldefrist_datum WHERE semester_id = :semester_id";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            "aufforderung_datum" =>  $aufforderung, 
-            "meldefrist_datum" =>$meldefrist,
-            "semester_id" => $_POST["semester_id"]]);
-    } else {
-        // New Semester was created
-        $semesterart = $_POST["semesterart"];
-        $jahr = $_POST["jahr"];
+    // check input given
+    if ($meldefrist < $aufforderung) {
+        // semester cannot be created/changes cannot be made because of temporal issues
+        $fehler = "Die Meldefrist darf nicht vor der Aufforderung liegen.";
+    } elseif (!isset($_POST["semester_id"])) {
+        // new Semester was requested to be created
 
-        //Sehen wann der Semester anfangen wird
-        if ($semesterart === "SoSe") {
-            $beginn = $jahr . "-04-01";
-        } else {
-            $beginn = $jahr . "-10-01";
+        // checks that there exists no other active semester
+        $sql = "SELECT COUNT(*) FROM semester WHERE status = 'aktiv'";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute();
+
+        if ($stmt->fetchColumn() > 0) {
+            $fehler = "Es ist noch ein Semester aktiv.";
         }
 
-        $sql = "INSERT INTO semester (semesterart, jahr, semesterbeginn_datum, status, anlege_datum, aufforderung_datum, meldefrist_datum) VALUES (:semesterart, :jahr, :semesterbeginn_datum, :status, :anlege_datum, :aufforderung_datum, :meldefrist_datum)";
+        // checks that there is no semester for that type and year
+        $sql = "SELECT COUNT(*) FROM semester WHERE semesterart = :semesterart AND jahr = :jahr";
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            "semesterart" => $semesterart, 
-            "jahr" => $jahr, 
-            "semesterbeginn_datum" => $beginn,
-            "status" => "aktiv", 
-            "anlege_datum" => date("Y-m-d"), 
-            "aufforderung_datum" =>  $aufforderung, 
-            "meldefrist_datum" =>$meldefrist]);
+        $stmt->execute(["semesterart" => $_POST["semesterart"], "jahr" => $_POST["jahr"]]);
+        
+        if ($stmt->fetchColumn() > 0) {
+            $fehler = "Dieses Semester gibt es schon.";
+        }
     }
 
+    if ($fehler === "") {
+        // save new semester or requested changes in database
+        if (isset($_POST["semester_id"])) {
+            // Semester existed, but its Termine were changed
+            $sql = "UPDATE semester SET aufforderung_datum = :aufforderung_datum, meldefrist_datum = :meldefrist_datum WHERE semester_id = :semester_id";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                "aufforderung_datum" =>  $aufforderung, 
+                "meldefrist_datum" =>$meldefrist,
+                "semester_id" => $_POST["semester_id"]]);
+        } else{
+            // new Semester was created
 
-    // Refresh
-    header("Location: termine.php");
-    exit;
+            $semesterart = $_POST["semesterart"];
+            $jahr = $_POST["jahr"];
+
+            // calculate the beginning of the Semester
+            if ($semesterart === "SoSe") {
+                $beginn = $jahr . "-04-01";
+            } else {
+                $beginn = $jahr . "-10-01";
+            }
+
+            $sql = "INSERT INTO semester (semesterart, jahr, semesterbeginn_datum, status, anlege_datum, aufforderung_datum, meldefrist_datum) VALUES (:semesterart, :jahr, :semesterbeginn_datum, :status, :anlege_datum, :aufforderung_datum, :meldefrist_datum)";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                "semesterart" => $semesterart, 
+                "jahr" => $jahr, 
+                "semesterbeginn_datum" => $beginn,
+                "status" => "aktiv", 
+                "anlege_datum" => date("Y-m-d"), 
+                "aufforderung_datum" =>  $aufforderung, 
+                "meldefrist_datum" =>$meldefrist]);
+        }
+
+        // Refresh
+        header("Location: termine.php");
+        exit;
+    }
 }
 
 $sql = "SELECT * FROM semester WHERE status <> 'importiert' ORDER BY semesterbeginn_datum DESC";
@@ -80,7 +110,11 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
     <h1>Termine</h1>
 
-    <p>Aktive Semester:</p>
+    <?php if ($fehler !== ""): ?>
+        <p class="error"><?php echo $fehler; ?></p>
+    <?php endif; ?>
+
+    <p>Gespeicherte Semester:</p>
 
     <?php foreach ($termine as $termin): ?>
 
@@ -90,22 +124,21 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
         <form method="GET" action="">
             <button type="submit" name="aendern" value="<?php echo $termin["semester_id"]; ?>">Ändern</button>
         </form>
+
+        <?php if (($_GET["aendern"] ?? "") == $termin["semester_id"]): ?>
+            <form method="POST" action="">
+                <input type="hidden" name="semester_id" value="<?php echo $termin["semester_id"]; ?>">
+
+                <label>Aufforderung:
+                    <input type="date" name="aufforderung" value="<?php echo $termin["aufforderung_datum"]; ?>" required>
+                </label>
+                <label>Meldefrist:
+                    <input type="date" name="meldefrist" value="<?php echo $termin["meldefrist_datum"]; ?>" required>
+                </label>
+                <button type="submit">Speichern</button>
+            </form>
+        <?php endif; ?>
     <?php endforeach; ?>
-
-    <?php if (($_GET["aendern"] ?? "") == $termin["semester_id"]): ?>
-        <form method="POST" action="">
-            <input type="hidden" name="semester_id" value="<?php echo $termin["semester_id"]; ?>">
-
-            <label>Aufforderung:
-                <input type="date" name="aufforderung" value="<?php echo $termin["aufforderung_datum"]; ?>" required>
-            </label>
-            <label>Meldefrist:
-                <input type="date" name="meldefrist" value="<?php echo $termin["meldefrist_datum"]; ?>" required>
-            </label>
-            <button type="submit">Speichern</button>
-        </form>
-    <?php endif; ?>
-
     <!-- Instructions telling users what this page is for. -->
     <p>Hier können Sie Semester anlegen:</p>
 
