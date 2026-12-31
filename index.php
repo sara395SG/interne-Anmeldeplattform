@@ -38,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // Check whether the logged-in user has the role "Koordinator".
         // If so, redirect them to the coordinator page.
         if ($_SESSION["role"] === "Koordinator") {
-            header("Location: koordinator.php");
+            header("Location: koordinator/koordinator.php");
             exit;
         }
 

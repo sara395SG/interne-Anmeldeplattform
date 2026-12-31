@@ -4,6 +4,8 @@
 // This file creates the PDO connection used to communicate with the database.
 require_once "db.php";
 
+define("BASE_URL", $config["base_url"]);
+
 // Start a new session or resume an existing one.
 // Sessions allow us to store information about the currently logged-in user.
 session_start();
@@ -78,7 +80,6 @@ function logoutUser() {
     session_destroy();
 }
 
-
 // Function to check whether a user is logged in.
 // If the user is not logged in, they are redirected to the login page.
 function requireLogin() {
@@ -89,7 +90,7 @@ function requireLogin() {
 
         // Redirect the user to the login page.
         // The absolute URL path points to the project's index.php file.
-        header("Location: index.php");
+        header("Location: " . BASE_URL . "/index.php");
 
         // Stop executing the remaining PHP code.
         exit;
@@ -111,7 +112,7 @@ function requireRole($role) {
 
         // If the user's role does not match the required role,
         // redirect them to the login page.
-        header("Location: index.php");
+        header("Location: " . BASE_URL . "/index.php");
 
         // Stop executing the remaining PHP code.
         exit;

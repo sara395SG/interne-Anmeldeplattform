@@ -191,10 +191,11 @@ FLUSH PRIVILEGES;
 Die Zugangsdaten stehen in einer lokalen Konfigurationsdatei, die nicht ins Repository gehört:
 
 1. `config.example.php` nach `config.php` kopieren.
-2. Host (`localhost`), Datenbankname (`interne_anmeldeplattform`), Benutzer (den Benutzer aus Schritt 4, lokal auch `root`) und Passwort (lokal meist leer) eintragen.
-3. Für den E-Mail-Versand die Felder `mail_host`, `mail_username`, `mail_password`, `mail_from`, `mail_port` und `mail_encryption` ausfüllen. Was in jedes Feld gehört, steht als Kommentar in `config.example.php`. Das endgültige Mailkonto ist noch nicht festgelegt, zum Testen das eigene Konto eintragen.
+2. Unter `base_url` den Pfad der Anwendung im Browser eingeben, ohne http://localhost
+3. Host (`localhost`), Datenbankname (`interne_anmeldeplattform`), Benutzer (den Benutzer aus Schritt 4, lokal auch `root`) und Passwort (lokal meist leer) eintragen.
+4. Für den E-Mail-Versand die Felder `mail_host`, `mail_username`, `mail_password`, `mail_from`, `mail_port` und `mail_encryption` ausfüllen. Was in jedes Feld gehört, steht als Kommentar in `config.example.php`. Das endgültige Mailkonto ist noch nicht festgelegt, zum Testen das eigene Konto eintragen.
 
-4. Prüfen, ob der Versand funktioniert. Vorher muss `composer install` ausgeführt worden sein (siehe Abschnitt [Bibliotheken (Composer)](#5-bibliotheken-composer)). Im Projektordner:
+5. Prüfen, ob der Versand funktioniert. Vorher muss `composer install` ausgeführt worden sein (siehe Abschnitt [Bibliotheken (Composer)](#5-bibliotheken-composer)). Im Projektordner:
 
    Für Windows:
    ```
