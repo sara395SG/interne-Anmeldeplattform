@@ -91,11 +91,14 @@ if (isset($_POST["loeschen"])) {
         // Semester speichern
         if (isset($_POST["semester_id"])) {
             // Semester existierte schon, Termine wurden geändert
-            $sql = "UPDATE semester SET aufforderung_datum = :aufforderung_datum, meldefrist_datum = :meldefrist_datum WHERE semester_id = :semester_id";
+            $sql = "UPDATE semester SET aufforderung_datum = :aufforderung_datum, meldefrist_datum = :meldefrist_datum, max_aufforderung_und_erinnerungen = :max_aufforderung_und_erinnerungen, erinnerung_abstand_tage = :erinnerung_abstand_tage, ehemalige_betreuer_anschreiben_nach_tagen = :ehemalige_betreuer_anschreiben_nach_tagen WHERE semester_id = :semester_id";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 "aufforderung_datum" =>  $aufforderung, 
                 "meldefrist_datum" =>$meldefrist,
+                "max_aufforderung_und_erinnerungen" => $_POST["anzahl_mails"],
+                "erinnerung_abstand_tage" => $_POST["erinnerung"],
+                "ehemalige_betreuer_anschreiben_nach_tagen" => $_POST["ehemalige"],
                 "semester_id" => $_POST["semester_id"]]);
         } else{
             // neues Semester wurde erstellt
@@ -197,15 +200,24 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
             <?php if (($_GET["aendern"] ?? "") == $termin["semester_id"]): ?>
                 <tr>
                     <td colspan="6">
-                        <form method="POST" action="">
+                        <form method="POST" action="" class="formular">
                             <input type="hidden" name="semester_id" value="<?php echo $termin["semester_id"]; ?>">
 
-                            <label>Aufforderung:
-                                <input type="date" name="aufforderung" value="<?php echo $termin["aufforderung_datum"]; ?>" required>
-                            </label>
-                            <label>Meldefrist:
-                                <input type="date" name="meldefrist" value="<?php echo $termin["meldefrist_datum"]; ?>" required>
-                            </label>
+                            <label>Aufforderung:</label>
+                            <input type="date" name="aufforderung" value="<?php echo $termin["aufforderung_datum"]; ?>" required>
+                            
+                            <label>Meldefrist:</label>
+                            <input type="date" name="meldefrist" value="<?php echo $termin["meldefrist_datum"]; ?>" required>
+                            
+                            <label>Anzahl Mails an AGL (Aufforderung und Erinnerungen):</label>
+                            <input type="number" name="anzahl_mails" min="1" max="100" value="<?php echo $termin["max_aufforderung_und_erinnerungen"]; ?>" required>
+
+                            <label>Tage zwischen Erinnerungen:</label>
+                            <input type="number" name="erinnerung" min="1" max="365" value="<?php echo $termin["erinnerung_abstand_tage"]; ?>" required>
+                            
+                            <label>Tage nach der letzten Erinnerung bis zum Anschreiben ehemaliger Betreuer:innen:</label>
+                            <input type="number" name="ehemalige" min="1" max="365" value="<?php echo $termin["ehemalige_betreuer_anschreiben_nach_tagen"]; ?>" required>
+                                                       
                             <button type="submit">Speichern</button>
                         </form>
                     </td>
