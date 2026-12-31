@@ -78,9 +78,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-$sql = "SELECT * FROM semester WHERE status <> 'importiert' ORDER BY semesterbeginn_datum DESC";
+$sql = "SELECT * FROM semester ORDER BY semesterbeginn_datum DESC";
 $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
-
 
 ?>
 
@@ -116,34 +115,49 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
     <p>Gespeicherte Semester:</p>
 
-    <?php foreach ($termine as $termin): ?>
+    <table>
+        <tr>
+            <th>Semester</th>
+            <th>Aufforderung</th>
+            <th>Meldefrist</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+        <?php foreach ($termine as $termin): ?>
+            <tr>
+                <td><?php echo $termin["semesterart"] . " " . $termin["jahr"]; ?></td>
+                <td><?php echo date("d.m.Y", strtotime($termin["aufforderung_datum"])); ?></td>
+                <td><?php echo date("d.m.Y", strtotime($termin["meldefrist_datum"])); ?> </td>
+                <td><?php echo $termin["status"]; ?> </td>
+                <td>
+                    <form method="GET" action="">
+                        <button type="submit" name="aendern" value="<?php echo $termin["semester_id"]; ?>">Ändern</button>
+                    </form>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="5">
+                    <?php if (($_GET["aendern"] ?? "") == $termin["semester_id"]): ?>
+                        <form method="POST" action="">
+                            <input type="hidden" name="semester_id" value="<?php echo $termin["semester_id"]; ?>">
 
-        <h2><?php echo $termin["semesterart"] . " " . $termin["jahr"]; ?></h2>
-        <p>Aufforderung: <?php echo date("d.m.Y", strtotime($termin["aufforderung_datum"])); ?></p>
-        <p>Meldefrist: <?php echo date("d.m.Y", strtotime($termin["meldefrist_datum"])); ?> </p>
-        <form method="GET" action="">
-            <button type="submit" name="aendern" value="<?php echo $termin["semester_id"]; ?>">Ändern</button>
-        </form>
+                            <label>Aufforderung:
+                                <input type="date" name="aufforderung" value="<?php echo $termin["aufforderung_datum"]; ?>" required>
+                            </label>
+                            <label>Meldefrist:
+                                <input type="date" name="meldefrist" value="<?php echo $termin["meldefrist_datum"]; ?>" required>
+                            </label>
+                            <button type="submit">Speichern</button>
+                        </form>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+    </table>
 
-        <?php if (($_GET["aendern"] ?? "") == $termin["semester_id"]): ?>
-            <form method="POST" action="">
-                <input type="hidden" name="semester_id" value="<?php echo $termin["semester_id"]; ?>">
-
-                <label>Aufforderung:
-                    <input type="date" name="aufforderung" value="<?php echo $termin["aufforderung_datum"]; ?>" required>
-                </label>
-                <label>Meldefrist:
-                    <input type="date" name="meldefrist" value="<?php echo $termin["meldefrist_datum"]; ?>" required>
-                </label>
-                <button type="submit">Speichern</button>
-            </form>
-        <?php endif; ?>
-    <?php endforeach; ?>
-    <!-- Instructions telling users what this page is for. -->
-    <p>Hier können Sie Semester anlegen:</p>
-
-    <!-- Buttons for Termine Data-->
-    <form method="POST" action="">
+    <p>Hier können Sie neue Semester anlegen:</p>
+                
+    <form method="POST" action="" class="formular">
 
         <label for="semesterart">Semester:</label>
         <select id="semesterart" name="semesterart" required>
@@ -152,7 +166,7 @@ $termine = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
         </select>
 
         <label for="jahr">Jahr:</label>
-        <input type="number" id="jahr" name="jahr" required>
+        <input type="number" id="jahr" name="jahr" min="2025" max="3000" required> 
 
         <label for="aufforderung">Aufforderung:</label>
         <input type="date" id="aufforderung" name="aufforderung" required>

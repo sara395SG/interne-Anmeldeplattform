@@ -4,8 +4,8 @@
 // Kopieren nach config.php und dort die echten Werte eintragen.
 // config.php darf NICHT ins Repository (steht in .gitignore).
 return [
-    // Adresse der Anwendung im Browser, ohne http:/ und ohne / am Ende
-    'base_url' => '/localhost/interne-Anmeldeplattform',
+    // Pfad der Anwendung im Browser, ohne http://IP, mit / am Anfang und ohne / am Ende.
+    'base_url' => '/interne-Anmeldeplattform',
 
     // Datenbank
     'db_host' => 'localhost',

@@ -33,3 +33,46 @@ button:hover {
     background-color: #356a9e;
 }
 
+.error {
+    color: #b00020;
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+/* Beschriftung links, Feld rechts */
+.formular {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+.formular input,
+.formular select {
+    padding: 8px;
+}
+
+/* Button in eigener Zeile, mittig */
+.formular button {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 10px;
+}
+
+table button,
+.formular button {
+    padding: 8px 16px;
+}

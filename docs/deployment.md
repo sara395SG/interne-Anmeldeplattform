@@ -149,7 +149,9 @@ Nur bei der Ersteinrichtung nötig.
    ```
    sudo nano config.php
    ```
-   Als Benutzer `anmeldeplattform` und als Passwort das Passwort aus Schritt 2 eintragen. Speichern mit Strg+O und Enter, beenden mit Strg+X.
+   Als Benutzer `anmeldeplattform` und als Passwort das Passwort aus Schritt 2 eintragen.
+   Auch die Base-URL eintragen, was in der Instituts-VM gerade `/anmeldeplattform` ist.
+   Speichern mit Strg+O und Enter, beenden mit Strg+X.
 
    Danach die Leserechte einschränken:
    ```
