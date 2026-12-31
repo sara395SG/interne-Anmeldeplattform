@@ -8,7 +8,7 @@ requireRole("Koordinator");
 
 <h1>Koordinator Startseite</h1>
 
-<form action="termine.php" method="POST">
+<form action="termine.php" method="GET">
     <button type="submit">Termine</button>
 </form>
 
